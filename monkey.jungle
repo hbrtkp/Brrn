@@ -1,0 +1,4 @@
+project.manifest = manifest.xml
+
+# Type checking off: the code is written in classic dynamic Monkey C style.
+project.typecheck = 0

@@ -1,0 +1,6 @@
+<resources>
+    <!-- Touch control: 0 = off (every five-button watch).
+         1 only in resources-<watch>/data of the watches without UP / DOWN buttons.
+         A JSON resource has no language versions, unlike a string. -->
+    <jsonData id="TouchUi">0</jsonData>
+</resources>

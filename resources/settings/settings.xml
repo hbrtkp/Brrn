@@ -1,0 +1,40 @@
+<resources>
+    <settings>
+        <setting propertyKey="@Properties.coldTarget" title="@Strings.PSetColdTarget">
+            <settingConfig type="numeric" min="0" max="3600" />
+        </setting>
+        <setting propertyKey="@Properties.saunaTarget" title="@Strings.PSetSaunaTarget">
+            <settingConfig type="numeric" min="0" max="10800" />
+        </setting>
+        <setting propertyKey="@Properties.rounds" title="@Strings.PSetRounds">
+            <settingConfig type="numeric" min="0" max="20" />
+        </setting>
+        <setting propertyKey="@Properties.coldFirst" title="@Strings.PSetFirst">
+            <settingConfig type="boolean" />
+        </setting>
+        <setting propertyKey="@Properties.combined" title="@Strings.PSetCombined">
+            <settingConfig type="boolean" />
+        </setting>
+        <setting propertyKey="@Properties.interval" title="@Strings.PSetInterval">
+            <settingConfig type="numeric" min="0" max="1800" />
+        </setting>
+        <setting propertyKey="@Properties.coldLimit" title="@Strings.PSetColdLimit">
+            <settingConfig type="numeric" min="0" max="3600" />
+        </setting>
+        <setting propertyKey="@Properties.saunaLimit" title="@Strings.PSetSaunaLimit">
+            <settingConfig type="numeric" min="0" max="10800" />
+        </setting>
+        <setting propertyKey="@Properties.hrLimit" title="@Strings.PSetHrLimit">
+            <settingConfig type="numeric" min="0" max="220" />
+        </setting>
+        <setting propertyKey="@Properties.breath" title="@Strings.PSetBreath">
+            <settingConfig type="numeric" min="0" max="300" />
+        </setting>
+        <setting propertyKey="@Properties.gps" title="@Strings.PSetGps">
+            <settingConfig type="boolean" />
+        </setting>
+        <setting propertyKey="@Properties.askSauna" title="@Strings.PSetAskSauna">
+            <settingConfig type="boolean" />
+        </setting>
+    </settings>
+</resources>

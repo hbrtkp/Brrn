@@ -1,0 +1,18 @@
+<resources>
+    <properties>
+        <!-- Presets. Times are in seconds, 0 = off / no goal. -->
+        <property id="coldTarget" type="number">600</property>
+        <property id="saunaTarget" type="number">900</property>
+        <property id="rounds" type="number">3</property>
+        <property id="coldFirst" type="boolean">false</property>
+        <property id="combined" type="boolean">false</property>
+        <!-- Alerts: all off by default -->
+        <property id="interval" type="number">0</property>
+        <property id="coldLimit" type="number">0</property>
+        <property id="saunaLimit" type="number">0</property>
+        <property id="hrLimit" type="number">0</property>
+        <property id="breath" type="number">0</property>
+        <property id="gps" type="boolean">true</property>
+        <property id="askSauna" type="boolean">false</property>
+    </properties>
+</resources>

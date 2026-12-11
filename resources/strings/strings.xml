@@ -1,0 +1,187 @@
+<!-- Brrn. Copyright (c) 2026 Hubert Kapuściński. All rights reserved. -->
+<strings>
+    <string id="AppName">Brrn</string>
+
+    <!-- Activity names saved to Garmin Connect (max ~15 characters) -->
+    <string id="ActCold">Cold plunge</string>
+    <string id="ActSauna">Sauna</string>
+    <string id="ActContrast">Sauna</string>
+
+    <!-- Main menu -->
+    <string id="ModeCold">Cold plunge</string>
+    <string id="ModeSauna">Sauna</string>
+    <string id="ModeContrast">Session</string>
+    <string id="MenuStats">Stats</string>
+    <string id="MenuSettings">Settings</string>
+
+    <!-- Session screen -->
+    <string id="LblTransition">TRANSITION</string>
+    <string id="LblNotCounted">not counted</string>
+    <string id="LblNext">next</string>
+    <string id="LblRound">ROUND</string>
+    <string id="LblRounds">Rounds</string>
+    <string id="LblGoal">goal</string>
+    <string id="LblLimit">ALARM!</string>
+    <string id="LblInhale">INHALE</string>
+    <string id="LblExhale">EXHALE</string>
+    <string id="ShortCold">Plunge</string>
+    <string id="ShortSauna">Sauna</string>
+    <string id="HintStart">START: begin</string>
+    <string id="HintEnter">START: I'm in</string>
+    <string id="HintBackEnd">BACK again: end</string>
+    <string id="HintSaving">saving...</string>
+    <string id="HintQueued">starting...</string>
+    <string id="HintSkip">BACK: skip</string>
+    <string id="HintMenu">START: menu</string>
+    <string id="HintPicker">START: next</string>
+    <string id="GpsWait">GPS...</string>
+    <string id="LblTime">TIME</string>
+    <string id="LblSessionTime">Session time</string>
+    <string id="LblPhaseHr">Phase min/max</string>
+    <string id="LblSoFar">SESSION</string>
+    <string id="LblRoundsLeft">Rounds left</string>
+    <string id="LblClock">Time</string>
+    <string id="SumHrMin">HR min</string>
+    <string id="SumHrMax">HR max</string>
+    <string id="LblHrv">HRV</string>
+    <string id="FHrv">HRV (RMSSD)</string>
+    <string id="FHrvAvg">Avg HRV (RMSSD)</string>
+    <string id="UMs">ms</string>
+    <string id="LblBody">BODY</string>
+    <string id="LblHr">Heart rate</string>
+    <string id="LblResp">Breathing</string>
+    <string id="LblStress">Stress</string>
+    <string id="LblBB">Body Battery</string>
+    <string id="UPerMin">/min</string>
+    <string id="SumTemps">Water / sauna</string>
+    <string id="FResp">Respiration</string>
+    <string id="FStress">Stress</string>
+    <string id="FBbStart">Body Battery before</string>
+    <string id="FBbEnd">Body Battery after</string>
+    <string id="UBrpm">brpm</string>
+    <string id="UOf100">/100</string>
+    <string id="FRespAvg">Avg respiration</string>
+    <string id="FStressAvg">Avg stress</string>
+    <string id="FAir">Air temp</string>
+    <string id="FFeels">Feels like</string>
+    <string id="FWind">Wind</string>
+    <string id="FHumid">Humidity</string>
+    <string id="FPhase">Phase</string>
+    <string id="UKmh">km/h</string>
+    <string id="UPct">%</string>
+    <string id="SaveSeparate">separate activities</string>
+    <string id="SaveOne">one activity</string>
+    <string id="SetFirst">Session starts with</string>
+    <string id="FirstSauna">sauna</string>
+    <string id="FirstCold">cold plunge</string>
+    <string id="StSaunaTime">Time in sauna</string>
+    <string id="StLongestSauna">Sauna record</string>
+    <string id="HintYears">UP / DOWN: other seasons</string>
+    <string id="HintYearsTouch">swipe: other seasons</string>
+    <string id="SetAskSauna">Temp. per sauna</string>
+    <string id="PSetAskSauna">Ask for the temperature before every sauna in a session</string>
+    <string id="LblAfterExit">after exit</string>
+    <string id="SumIn">SUMMARY IN</string>
+    <string id="HintDiscardPhase">BACK: end · UP: discard</string>
+    <string id="HintDiscardPhaseTouch">BACK: end · hold: discard</string>
+    <string id="MsgPhaseDiscarded">phase discarded</string>
+    <string id="RowTransition">Transition</string>
+    <string id="GpsOk">GPS OK</string>
+
+    <!-- Pre / post session questions -->
+    <string id="TitleWater">WATER TEMP</string>
+    <string id="TitleSaunaT">SAUNA TEMP</string>
+    <string id="TitleWaterType">WATER TYPE</string>
+    <string id="WT0">Tub</string>
+    <string id="WT1">Lake</string>
+    <string id="WT2">Sea</string>
+    <string id="WT3">Shower</string>
+    <string id="WT4">Ice hole</string>
+    <string id="WT5">River</string>
+    <string id="WT6">Other</string>
+    <string id="TitleSaunaType">SAUNA TYPE</string>
+    <string id="ST0">Finnish</string>
+    <string id="ST1">Steam</string>
+    <string id="ST2">Infrared</string>
+    <string id="ST3">Wet</string>
+    <string id="ST4">Salt</string>
+    <string id="ST5">Stone</string>
+    <string id="ST6">Banya</string>
+    <string id="ST7">Biosauna</string>
+    <string id="ST8">Herbal</string>
+    <string id="ST9">Caldarium</string>
+    <string id="ST10">Combi</string>
+    <string id="TitleFeeling">HOW DO YOU FEEL?</string>
+    <string id="Feel1">Bad</string>
+    <string id="Feel2">So-so</string>
+    <string id="Feel3">OK</string>
+    <string id="Feel4">Good</string>
+    <string id="Feel5">Great</string>
+
+    <!-- Summary -->
+    <string id="SumTitle">SUMMARY</string>
+    <string id="SumHr">HR min/max</string>
+    <string id="SumWater">Water</string>
+    <string id="SumSauna">Sauna</string>
+    <string id="SumSettle">Settle time</string>
+    <string id="SumRecovery">HR after 60 s</string>
+    <string id="SumSaved">Saved: $1$</string>
+    <string id="SumSave">START: save</string>
+    <string id="SumDiscard">BACK: discard</string>
+    <string id="SumDiscardConfirm">BACK again!</string>
+    <string id="SumDone">START: done</string>
+
+    <!-- Stats -->
+    <string id="StSeason">SEASON</string>
+    <string id="StCold">Plunges</string>
+    <string id="StSauna">Sauna entries</string>
+    <string id="StColdTime">Time in water</string>
+    <string id="StLongest">Plunge record</string>
+
+    <!-- Settings (on the watch) -->
+    <string id="SetColdTarget">Plunge goal</string>
+    <string id="SetSaunaTarget">Sauna goal</string>
+    <string id="SetRounds">Session rounds</string>
+    <string id="SetCombined">Session saving</string>
+    <string id="SetInterval">Interval vibration</string>
+    <string id="SetColdLimit">Plunge alarm</string>
+    <string id="SetSaunaLimit">Sauna alarm</string>
+    <string id="SetHrLimit">Sauna alarm (HR)</string>
+    <string id="SetBreath">Breathing guide</string>
+    <string id="SetGps">GPS point</string>
+    <string id="NoLimit">No limit</string>
+    <string id="UMin">min</string>
+    <string id="On">On</string>
+    <string id="Off">Off</string>
+
+    <!-- Settings (in Garmin Connect / Connect IQ phone app) -->
+    <string id="PSetColdTarget">Plunge goal (seconds, 0 = none)</string>
+    <string id="PSetSaunaTarget">Sauna goal (seconds, 0 = none)</string>
+    <string id="PSetRounds">Session rounds (0 = no limit)</string>
+    <string id="PSetCombined">Save a session as one activity</string>
+    <string id="PSetFirst">Start a session with the cold plunge (instead of the sauna)</string>
+    <string id="PSetInterval">Interval vibration (seconds, 0 = off)</string>
+    <string id="PSetColdLimit">Plunge alarm (seconds, 0 = off)</string>
+    <string id="PSetSaunaLimit">Sauna alarm (seconds, 0 = off)</string>
+    <string id="PSetHrLimit">Sauna heart-rate alarm (bpm, 0 = off)</string>
+    <string id="PSetBreath">Breathing guide after entry (seconds, 0 = off)</string>
+    <string id="PSetGps">Save a GPS point for cold plunges</string>
+
+    <!-- FIT developer fields shown in Garmin Connect -->
+    <string id="FWaterTemp">Water temp</string>
+    <string id="FSaunaTemp">Sauna temp</string>
+    <string id="FWaterType">Water</string>
+    <string id="FSaunaType">Sauna type</string>
+    <string id="FHrMin">Min HR</string>
+    <string id="FSettle">Settle time</string>
+    <string id="FFeeling">Feeling</string>
+    <string id="FRounds">Rounds</string>
+    <string id="FColdTime">Time in water</string>
+    <string id="FSaunaTime">Time in sauna</string>
+    <string id="UDeg">°C</string>
+    <string id="UBpm">bpm</string>
+    <string id="USec">s</string>
+    <string id="UNone"> </string>
+    <string id="UOf5">/5</string>
+    <string id="UX">x</string>
+</strings>

@@ -1,0 +1,32 @@
+<resources>
+    <!-- Custom fields written to the FIT file and shown in the Garmin Connect activity summary.
+         The id values must match the FIELD_* constants in source/Recorder.mc -->
+    <fitContributions>
+        <fitField id="0" displayInActivitySummary="true" sortOrder="0" precision="0" dataLabel="@Strings.FWaterTemp" unitLabel="@Strings.UDeg" />
+        <fitField id="1" displayInActivitySummary="true" sortOrder="1" precision="0" dataLabel="@Strings.FSaunaTemp" unitLabel="@Strings.UDeg" />
+        <fitField id="2" displayInActivitySummary="true" sortOrder="2" dataLabel="@Strings.FWaterType" unitLabel="@Strings.UNone" />
+        <fitField id="3" displayInActivitySummary="true" sortOrder="3" precision="0" dataLabel="@Strings.FHrMin" unitLabel="@Strings.UBpm" />
+        <fitField id="4" displayInActivitySummary="true" sortOrder="4" precision="0" dataLabel="@Strings.FSettle" unitLabel="@Strings.USec" />
+        <fitField id="5" displayInActivitySummary="true" sortOrder="5" precision="0" dataLabel="@Strings.FFeeling" unitLabel="@Strings.UOf5" />
+        <fitField id="6" displayInActivitySummary="true" sortOrder="6" precision="0" dataLabel="@Strings.FRounds" unitLabel="@Strings.UX" />
+        <fitField id="7" displayInActivitySummary="true" sortOrder="7" precision="0" dataLabel="@Strings.FColdTime" unitLabel="@Strings.USec" />
+        <fitField id="8" displayInActivitySummary="true" sortOrder="8" precision="0" dataLabel="@Strings.FSaunaTime" unitLabel="@Strings.USec" />
+        <!-- record field: a graph in Garmin Connect; session field: the average -->
+        <fitField id="9" displayInChart="true" displayInActivitySummary="false" sortOrder="9" precision="0" chartTitle="@Strings.FHrv" dataLabel="@Strings.FHrv" unitLabel="@Strings.UMs" fillColor="#55AAFF" />
+        <fitField id="10" displayInActivitySummary="true" sortOrder="10" precision="0" dataLabel="@Strings.FHrvAvg" unitLabel="@Strings.UMs" />
+        <fitField id="11" displayInChart="true" displayInActivitySummary="false" sortOrder="11" precision="0" chartTitle="@Strings.FResp" dataLabel="@Strings.FResp" unitLabel="@Strings.UBrpm" fillColor="#AAAAAA" />
+        <fitField id="12" displayInChart="true" displayInActivitySummary="false" sortOrder="12" precision="0" chartTitle="@Strings.FStress" dataLabel="@Strings.FStress" unitLabel="@Strings.UOf100" fillColor="#FFAA00" />
+        <fitField id="13" displayInActivitySummary="true" sortOrder="13" precision="0" dataLabel="@Strings.FBbStart" unitLabel="@Strings.UOf100" />
+        <fitField id="14" displayInActivitySummary="true" sortOrder="14" precision="0" dataLabel="@Strings.FBbEnd" unitLabel="@Strings.UOf100" />
+        <fitField id="15" displayInActivitySummary="true" sortOrder="15" precision="0" dataLabel="@Strings.FRespAvg" unitLabel="@Strings.UBrpm" />
+        <fitField id="16" displayInActivitySummary="true" sortOrder="16" precision="0" dataLabel="@Strings.FStressAvg" unitLabel="@Strings.UOf100" />
+        <!-- lap fields: weather at the start (cold plunge) and the phase of each lap (combined contrast activity) -->
+        <fitField id="17" displayInActivityLaps="true" displayInActivitySummary="false" sortOrder="17" precision="0" dataLabel="@Strings.FAir" unitLabel="@Strings.UDeg" />
+        <fitField id="18" displayInActivityLaps="true" displayInActivitySummary="false" sortOrder="18" precision="0" dataLabel="@Strings.FFeels" unitLabel="@Strings.UDeg" />
+        <fitField id="19" displayInActivityLaps="true" displayInActivitySummary="false" sortOrder="19" precision="0" dataLabel="@Strings.FWind" unitLabel="@Strings.UKmh" />
+        <fitField id="20" displayInActivityLaps="true" displayInActivitySummary="false" sortOrder="20" precision="0" dataLabel="@Strings.FHumid" unitLabel="@Strings.UPct" />
+        <fitField id="21" displayInActivityLaps="true" displayInActivitySummary="false" sortOrder="21" dataLabel="@Strings.FPhase" unitLabel="@Strings.UNone" />
+        <fitField id="22" displayInActivitySummary="true" sortOrder="22" dataLabel="@Strings.FSaunaType" unitLabel="@Strings.UNone" />
+        <fitField id="23" displayInActivityLaps="true" displayInActivitySummary="false" sortOrder="23" dataLabel="@Strings.FSaunaType" unitLabel="@Strings.UNone" />
+    </fitContributions>
+</resources>
