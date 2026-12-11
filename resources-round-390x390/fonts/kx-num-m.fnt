@@ -1,0 +1,20 @@
+info face="Outfit" size=-69 bold=1 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1 outline=0
+common lineHeight=87 base=69 scaleW=84 scaleH=344 pages=1 packed=0 alphaChnl=0 redChnl=0 greenChnl=0 blueChnl=0
+page id=0 file="kx-num-m.png"
+chars count=16
+char id=48    x=29    y=1     width=46    height=50    xoffset=0     yoffset=20    xadvance=46    page=0  chnl=15
+char id=49    x=41    y=58    width=26    height=49    xoffset=10    yoffset=20    xadvance=46    page=0  chnl=15
+char id=50    x=1     y=109   width=39    height=49    xoffset=3     yoffset=20    xadvance=46    page=0  chnl=15
+char id=51    x=41    y=109   width=39    height=49    xoffset=3     yoffset=21    xadvance=46    page=0  chnl=15
+char id=52    x=1     y=159   width=42    height=49    xoffset=2     yoffset=20    xadvance=46    page=0  chnl=15
+char id=53    x=44    y=159   width=39    height=49    xoffset=3     yoffset=21    xadvance=46    page=0  chnl=15
+char id=54    x=1     y=209   width=40    height=49    xoffset=3     yoffset=21    xadvance=46    page=0  chnl=15
+char id=55    x=42    y=209   width=36    height=49    xoffset=5     yoffset=20    xadvance=46    page=0  chnl=15
+char id=56    x=1     y=58    width=39    height=50    xoffset=3     yoffset=20    xadvance=46    page=0  chnl=15
+char id=57    x=1     y=259   width=40    height=49    xoffset=3     yoffset=20    xadvance=46    page=0  chnl=15
+char id=58    x=1     y=309   width=20    height=33    xoffset=0     yoffset=37    xadvance=20    page=0  chnl=15
+char id=43    x=42    y=259   width=39    height=40    xoffset=0     yoffset=29    xadvance=39    page=0  chnl=15
+char id=45    x=22    y=309   width=32    height=23    xoffset=0     yoffset=46    xadvance=32    page=0  chnl=15
+char id=46    x=55    y=309   width=21    height=13    xoffset=0     yoffset=57    xadvance=21    page=0  chnl=15
+char id=47    x=1     y=1     width=27    height=56    xoffset=0     yoffset=17    xadvance=26    page=0  chnl=15
+char id=32    x=1     y=343   width=13    height=0     xoffset=0     yoffset=69    xadvance=13    page=0  chnl=15
