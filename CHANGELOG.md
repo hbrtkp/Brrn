@@ -4,6 +4,26 @@ Every Brrn.zip includes this file. Newest entries first. Polish version: ZMIANY.
 
 Version number: X.Y.Z – the second number (Y) goes up with new features, the third (Z) with fixes and hotfixes; the first (X) with breaking changes.
 
+## 1.4.0 – 2026-12-17
+
+Added
+- 19 new watches, 103 watches in total.
+- With five buttons: Instinct 3 AMOLED 45 mm and 50 mm and Instinct Crossover AMOLED. They work like the other button watches; touch is off.
+- Touch watches, handled like vívoactive (START and BACK on the buttons, scrolling by swiping down and up): Venu, Venu Mercedes-Benz, Venu 2, 2S and 2 Plus, Venu 3 and 3S, Venu 4 41 mm and 45 mm (also D2 Air X15), D2 Air, D2 Air X10, Legacy Darth Vader, First Avenger, Captain Marvel and Rey, and Approach S50.
+
+Fixed
+- A limit alarm (time or heart rate) can be silenced again: the first press of BACK during the alarm silences it until the end of the phase. The red ring stays and further presses of BACK work as usual. This was agreed early on and was missing from the code.
+- Holding BACK for 1.5 s (discarding a phase) is recognised the moment the button is released. It also works on watches that do not send the app a BACK key after a long press, which is possible on touch watches, where a swipe does not discard a phase.
+- A session in which every phase was discarded returns to the menu. Before, an empty summary appeared, and with the one-activity setting an activity without any phase could be saved.
+- The GPS is switched off right after the last phase. After a very short plunge it used to keep searching on the feeling and summary screens.
+- When the watch refuses to save an activity, the recording is closed, so the next phase is recorded normally.
+- The phase bar on the session screen stays in its place with 13–20 rounds as well. On 218–280 px screens it used to grow beyond its place and onto the progress ring.
+- When the watch itself closes the app during a session saved as one activity, the activity gets the number of rounds and the times in the water and in the sauna. If every phase was discarded, no empty activity is saved. A feeling entered before the app was closed on the summary screen is stored in the activity.
+
+Changed
+- Launcher icon in the sizes required by the new watches: Instinct Crossover AMOLED (38 px), Approach S50 (56 px), Venu, Venu Mercedes-Benz, D2 Air and Instinct 3 AMOLED 45 mm (60 px), Venu 2S (61 px), Venu 2, Venu 2 Plus, Venu 3, Venu 3S and D2 Air X10 (70 px).
+- Code clean-up: removed code that could never run or changed nothing (the source is 183 lines shorter). The app works and looks the same: every screen is drawn exactly as before the clean-up.
+
 ## 1.3.0 – 2026-12-10
 
 Added

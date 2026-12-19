@@ -69,9 +69,9 @@ class SummaryView extends Ui.View {
             rd = m.recHr[K_COLD];
         }
         rows.add([Util.str(Rez.Strings.SumRecovery), (rd == null) ? ((left != null) ? "…" : "--") : rd.format("%d"), white]);
-        // Body Battery before -> after the session
-        if (m.bbStart != null || m.bbNow != null) {
-            var bb = ((m.bbStart == null) ? "--" : m.bbStart.format("%d")) + " → " + ((m.bbNow == null) ? "--" : m.bbNow.format("%d"));
+        // Body Battery before -> after the session (a known "before" always has an "after")
+        if (m.bbNow != null) {
+            var bb = ((m.bbStart == null) ? "--" : m.bbStart.format("%d")) + " → " + m.bbNow.format("%d");
             rows.add([Util.str(Rez.Strings.LblBB), bb, white]);
         }
         // during the countdown a ring is drawn, so the rows keep clear of it

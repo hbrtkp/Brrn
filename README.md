@@ -1,8 +1,8 @@
-# Brrn 1.3.0
+# Brrn 1.4.0
 
 **English** · [Polski](README.pl.md)
 
-A Connect IQ app for cold plunges, the sauna and sessions (sauna and cold water in turns) on five-button Garmin watches (fēnix, MARQ, epix, tactix, quatix, Enduro, Descent, D2, Approach and Forerunner) and on the touch watches vívoactive 4, 4S, 5 and 6. The interface is in English and Polish (the watch picks the language).
+A Connect IQ app for cold plunges, the sauna and sessions (sauna and cold water in turns) on five-button Garmin watches (fēnix, MARQ, epix, tactix, quatix, Enduro, Descent, D2, Approach, Forerunner and Instinct AMOLED) and on the touch watches vívoactive, Venu, D2 Air, Legacy and Approach S50. The interface is in English and Polish (the watch picks the language).
 
 <a href="https://apps.garmin.com/apps/509bdea7-eaee-40ac-9df0-c5d15f6ef865"><img src="docs/connect-iq-badge.png" alt="Available on the Connect IQ Store" width="200"></a>
 
@@ -58,14 +58,15 @@ Before a session the app asks for the water temperature, the water type (a list 
 | START | next step: I'm in / I'm out |
 | UP / DOWN | cycle through four data screens: main → Time (clock, times, heart rate) → Session (progress) → Body (heart rate, variability, breathing, stress, Body Battery) |
 | BACK in the questions before a session | skip the question (back to the menu: BACK on the “ready” screen) |
+| BACK during a limit alarm | silences the alarm until the end of the phase (the red ring stays); further presses work as usual |
 | BACK twice (within 3 s) | end the whole session (the first press shows a red warning) |
 | BACK held for 1.5 s (or UP while the red warning is shown) | discard the current phase: it goes neither to Garmin Connect nor to the stats; in a session the same phase starts again, in a plunge or a sauna you return to the menu |
-| touch | switched off on purpose on five-button watches – wet fingers and water drops; this includes the swipe to the right that the watch turns into BACK. On vívoactive only swipes up and down work (see below) |
+| touch | switched off on purpose on five-button watches – wet fingers and water drops; this includes the swipe to the right that the watch turns into BACK. On touch watches only swipes up and down work (see below) |
 | UP on the first screen | button test: shows what the watch sends for buttons and touch, and at the bottom whether touch control is on in this version (“touch off” on a five-button watch); START leaves it |
 
-### Touch watches (vívoactive 4, 4S, 5, 6)
+### Touch watches (vívoactive, Venu, D2 Air, Legacy, Approach S50)
 
-These watches have two buttons: the upper one is START, the lower one is BACK. Both work as in the table above. There are no UP and DOWN buttons, so swiping across the screen replaces them:
+On these watches the upper button is START and the lower one is BACK. Both work as in the table above. There are no UP and DOWN buttons, so swiping across the screen replaces them:
 
 | Gesture | What it does |
 |---|---|
@@ -75,7 +76,7 @@ These watches have two buttons: the upper one is START, the lower one is BACK. B
 
 During a phase a swipe only changes the data screen. A phase cannot be discarded with a gesture, not even while the red warning is shown: that is done with BACK held for 1.5 s. On the first screen a swipe down opens the button test.
 
-On five-button watches these gestures do nothing. Whether touch is on is decided by a resource built into the app version for a given model (`resources-vivoactive…/data`), not by a setting or by the watch firmware.
+On five-button watches these gestures do nothing. Whether touch is on is decided by a resource built into the app version for a given model (`resources-<watch>/data`), not by a setting or by the watch firmware.
 
 Reaching the time goal is signalled by a double vibration; the timer keeps counting until you press START, and the time past the goal appears under it (e.g. “goal 3:00   +1:23”). The ring around the screen shows the progress towards the goal, with an arrow at its end. After the goal the ring stays full and the time past the goal is drawn on it as a second lap in green; after twice the goal the whole ring is green.
 
@@ -153,7 +154,7 @@ Report bugs and ideas in the **Issues** tab of this repository. For a bug, give 
 
 The full step-by-step guide is in `INSTALL.md` (the same as a PDF: `docs/Brrn_install_EN.pdf`). In short: Java, Visual Studio Code, the Connect IQ SDK Manager, the Monkey C extension, a developer key, the “Monkey C: Build for Device” command, and copying `Brrn.prg` to `GARMIN/APPS` on the watch.
 
-`manifest.xml` lists 84 devices. 80 of them have five buttons: fēnix 5 Plus–9 Pro Solar, MARQ Gen 1–3, epix 2 / epix 2 Pro, Enduro 1–4, Descent Mk2/Mk3/G2, D2 Mach 1/Mach 2/Mach 2 Pro, Approach S70/S72 and Forerunner from 70 to 970. Through shared hardware this also covers tactix 7/8, quatix 6/7/8, Enduro 2 and D2 Mach 1 Pro. The other four are the touch watches vívoactive 4, 4S, 5 and 6. The full list and notes are in `INSTALL.md`.
+`manifest.xml` lists 103 devices. 83 of them have five buttons: fēnix 5 Plus–9 Pro Solar, MARQ Gen 1–3, epix 2 / epix 2 Pro, Enduro 1–4, Descent Mk2/Mk3/G2, D2 Mach 1/Mach 2/Mach 2 Pro, Approach S70/S72, Forerunner from 70 to 970, Instinct 3 AMOLED and Instinct Crossover AMOLED. Through shared hardware this also covers tactix 7/8, quatix 6/7/8, Enduro 2 and D2 Mach 1 Pro. The other 20 are touch watches: vívoactive 4, 4S, 5 and 6, Venu (also Mercedes-Benz), Venu 2, 2S and 2 Plus, Venu 3 and 3S, Venu 4, D2 Air and D2 Air X10, Legacy (Darth Vader, First Avenger, Captain Marvel, Rey) and Approach S50. The full list and notes are in `INSTALL.md`.
 
 ## Project layout
 
@@ -177,7 +178,7 @@ resources/                   default resources (English)
   fonts/                     the app's fonts and phase icons (260 px)
 resources-pol/strings/       Polish translation
 resources-round-*/           icon and fonts for the other screen sizes (218, 240, 280, 360, 390, 416, 454, 466 px)
-resources-<watch>/           icon in the size a given model requires; for vívoactive the touch switch
+resources-<watch>/           icon in the size a given model requires; for touch watches the touch switch
 licenses/                    licences of the Outfit and DM Mono typefaces
 source/
   BrrnApp.mc                 app start, first screen

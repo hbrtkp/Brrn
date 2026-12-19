@@ -26,10 +26,7 @@ const ICO_S = 2;        // phase screen in session mode
 const ICO_XS = 3;       // next to the temperature, above question titles
 
 // App version; written from the VERSION file when the project is packed.
-const APP_VERSION = "1.3.0";
-
-// Set to false to fall back to the watch's built-in fonts and line-drawn symbols.
-const USE_CUSTOM_FONTS = true;
+const APP_VERSION = "1.4.0";
 
 // Small helpers shared by all screens.
 module Util {
@@ -51,28 +48,19 @@ module Util {
 
     // Draws the phase symbol centred on (x, y). The colour must be set by the caller.
     function drawIcon(dc, kind, x, y, size) {
-        if (USE_CUSTOM_FONTS) {
-            dc.drawText(x, y, iconFont(size), (kind == K_COLD) ? "m" : "s", Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
-            return;
-        }
-        // fallback: simple line drawings
-        var div = [16, 20, 28, 38];
-        var r = dc.getWidth() / div[size];
-        if (kind == K_COLD) {
-            drawSnow(dc, x, y, r);
-        } else {
-            drawHeat(dc, x, y, r);
-        }
+        dc.drawText(x, y, iconFont(size), (kind == K_COLD) ? "m" : "s", Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
     }
 
-    // Returns the font for a role (F_XT ... F_ROW).
+    // Phase symbol in the colour of its phase.
+    function drawKindIcon(dc, kind, x, y, size) {
+        dc.setColor(kindColor(kind), Gfx.COLOR_TRANSPARENT);
+        drawIcon(dc, kind, x, y, size);
+    }
+
+    // Returns the font for a role (F_XT ... F_ROW). Each font is loaded the
+    // first time it is used and then kept: custom fonts take the app's
+    // memory, so fonts a screen never uses are never loaded.
     function font(role) {
-        if (!USE_CUSTOM_FONTS) {
-            var sys = [Gfx.FONT_XTINY, Gfx.FONT_TINY, Gfx.FONT_SMALL, Gfx.FONT_MEDIUM, Gfx.FONT_NUMBER_MILD, Gfx.FONT_NUMBER_MEDIUM, Gfx.FONT_NUMBER_HOT, Gfx.FONT_XTINY];
-            return sys[role];
-        }
-        // Each font is loaded the first time it is used and then kept: custom
-        // fonts take the app's memory, so fonts a screen never uses are never loaded.
         if (fonts == null) {
             fonts = [null, null, null, null, null, null, null, null];
         }
@@ -140,9 +128,6 @@ module Util {
     }
 
     function tempStr(c) {
-        if (c == null) {
-            return "--";
-        }
         return cToDisp(c).format("%d") + unitStr();
     }
 
@@ -181,6 +166,11 @@ module Util {
         return (kind == K_COLD) ? iceDim() : heatDim();
     }
 
+    // Colour of the second lap of the ring: time beyond the goal.
+    function overColor() {
+        return 0x55FF55;
+    }
+
     // ---- vibration --------------------------------------------------------
 
     function vibe(pattern) {
@@ -195,6 +185,22 @@ module Util {
 
     function vibeShort() {
         vibe([new Att.VibeProfile(60, 200)]);
+    }
+
+    function vibeDouble() {
+        vibe([new Att.VibeProfile(80, 200), new Att.VibeProfile(0, 150), new Att.VibeProfile(80, 200)]);
+    }
+
+    function vibeLong() {
+        vibe([new Att.VibeProfile(50, 900)]);
+    }
+
+    function vibeAlarm() {
+        vibe([
+            new Att.VibeProfile(100, 500), new Att.VibeProfile(0, 200),
+            new Att.VibeProfile(100, 500), new Att.VibeProfile(0, 200),
+            new Att.VibeProfile(100, 500)
+        ]);
     }
 
     // ---- backlight together with an alert -----------------------------------
@@ -220,12 +226,10 @@ module Util {
         if (lightOffAt == null) {
             return;
         }
-        lightOffAt = null;
-        if (Att has :backlight) {
-            try {
-                Att.backlight(false);
-            } catch (e) {
-            }
+        lightOffAt = null;      // set only by lightOn(), so the watch has a backlight to switch
+        try {
+            Att.backlight(false);
+        } catch (e) {
         }
     }
 
@@ -236,58 +240,16 @@ module Util {
         }
     }
 
-    function vibeDouble() {
-        vibe([new Att.VibeProfile(80, 200), new Att.VibeProfile(0, 150), new Att.VibeProfile(80, 200)]);
-    }
-
-    function vibeLong() {
-        vibe([new Att.VibeProfile(50, 900)]);
-    }
-
-    function vibeAlarm() {
-        vibe([
-            new Att.VibeProfile(100, 500), new Att.VibeProfile(0, 200),
-            new Att.VibeProfile(100, 500), new Att.VibeProfile(0, 200),
-            new Att.VibeProfile(100, 500)
-        ]);
-    }
-
-    function drawThermo(dc, cx, cy, size) {
-        var tube = size / 4;                // body width
-        var bulb = size / 5;                // bulb radius
-        var top = cy - size / 2;
-        var bot = cy + size / 2;
-        var body = 0x2A2E36;
-        dc.setColor(body, Gfx.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(cx - tube / 2, top, tube, bot - bulb - top, tube / 2);
-        dc.fillCircle(cx, bot - bulb, bulb);
-        var iw = tube * 0.42;
-        if (iw < 3) {
-            iw = 3;
-        }
-        var ir = bulb * 0.72;
-        var mid = top + (bot - bulb - top) * 0.45;
-        dc.setColor(heatColor(), Gfx.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(cx - iw / 2, top + tube / 3, iw, mid - top, iw / 2);
-        dc.setColor(iceColor(), Gfx.COLOR_TRANSPARENT);
-        dc.fillRectangle(cx - iw / 2, mid, iw, bot - bulb - mid);
-        dc.fillCircle(cx, bot - bulb, ir);
-        dc.setColor(Gfx.COLOR_LT_GRAY, Gfx.COLOR_TRANSPARENT);
-        for (var i = 0; i < 5; i += 1) {
-            var y = top + tube / 2 + ((bot - bulb - top - tube) * i) / 4;
-            dc.fillRectangle(cx + tube / 2 + 3, y - 1, (i % 2 == 0) ? 7 : 4, 2);
-        }
-    }
-
     // ---- round-screen layout ---------------------------------------------------
+
+    // Width of the progress ring.
+    function ringPen(dc) {
+        return dc.getWidth() / 28;
+    }
 
     // Space between the screen edge and usable area when a progress ring is drawn.
     function ringInset(dc) {
-        var pen = dc.getWidth() / 28;
-        if (pen < 6) {
-            pen = 6;
-        }
-        return 2 + pen + 2;
+        return 2 + ringPen(dc) + 2;
     }
 
     // Returns a y position (pixels) at which `text` fits inside the round screen.
@@ -300,9 +262,6 @@ module Util {
         var half = dc.getTextWidthInPixels(text, font) / 2 + 2;
         var fh = dc.getFontHeight(font) / 2;
         var step = w / 130;
-        if (step < 1) {
-            step = 1;
-        }
         var dir = (y > cy) ? -1 : 1;
         for (var i = 0; i < 14; i += 1) {
             var dy = y - cy;
@@ -310,7 +269,7 @@ module Util {
                 dy = -dy;
             }
             dy += fh;
-            if (dy < rad && (half * half + dy * dy) <= (rad * rad)) {
+            if ((half * half + dy * dy) <= (rad * rad)) {
                 return y;
             }
             y += dir * step;
@@ -334,53 +293,12 @@ module Util {
         }
     }
 
-    // Snowflake: three crossing lines. Colour must be set by the caller.
-    function drawSnow(dc, x, y, r) {
-        dc.setPenWidth(2);
-        for (var k = 0; k < 3; k += 1) {
-            var a = Math.toRadians(k * 60 + 30);
-            var dx = (r * Math.cos(a)).toNumber();
-            var dy = (r * Math.sin(a)).toNumber();
-            dc.drawLine(x - dx, y - dy, x + dx, y + dy);
-        }
-        dc.setPenWidth(1);
-    }
-
-    // Heat: three rising zig-zag lines. Colour must be set by the caller.
-    function drawHeat(dc, x, y, r) {
-        dc.setPenWidth(2);
-        var step = (2 * r) / 4;
-        var amp = r / 4;
-        if (amp < 1) {
-            amp = 1;
-        }
-        for (var i = -1; i <= 1; i += 1) {
-            var x0 = x + i * (r * 2 / 3);
-            for (var j = 0; j < 4; j += 1) {
-                var ya = y + r - j * step;
-                var yb = ya - step;
-                var xa = x0 + ((j % 2 == 0) ? -amp : amp);
-                var xb = x0 + ((j % 2 == 0) ? amp : -amp);
-                dc.drawLine(xa, ya, xb, yb);
-            }
-        }
-        dc.setPenWidth(1);
-    }
-
     // Water drop. Colour must be set by the caller.
     function drawDrop(dc, x, y, r) {
         var rc = (r * 2) / 3;               // radius of the round bottom
-        if (rc < 2) {
-            rc = 2;
-        }
         var yc = y + r - rc;                // centre of the round bottom
         dc.fillCircle(x, yc, rc);
         dc.fillPolygon([[x, y - r], [x - rc, yc - rc / 3], [x + rc, yc - rc / 3]]);
-    }
-
-    function drawKindIcon(dc, kind, x, y, size) {
-        dc.setColor(kindColor(kind), Gfx.COLOR_TRANSPARENT);
-        drawIcon(dc, kind, x, y, size);
     }
 
     // Heart symbol next to the heart rate.
@@ -391,21 +309,39 @@ module Util {
         dc.fillPolygon([[x - r - 1, y - r / 6], [x + r + 1, y - r / 6], [x, y + r]]);
     }
 
-    // Colour of the second lap: time beyond the goal.
-    function overColor() {
-        return 0x55FF55;
+    // Logo of the first screen: a thermometer, heat above and ice below.
+    function drawThermo(dc, cx, cy, size) {
+        var tube = size / 4;                // body width
+        var bulb = size / 5;                // bulb radius
+        var top = cy - size / 2;
+        var bot = cy + size / 2;
+        var body = 0x2A2E36;
+        dc.setColor(body, Gfx.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(cx - tube / 2, top, tube, bot - bulb - top, tube / 2);
+        dc.fillCircle(cx, bot - bulb, bulb);
+        var iw = tube * 0.42;
+        var ir = bulb * 0.72;
+        var mid = top + (bot - bulb - top) * 0.45;
+        dc.setColor(heatColor(), Gfx.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(cx - iw / 2, top + tube / 3, iw, mid - top, iw / 2);
+        dc.setColor(iceColor(), Gfx.COLOR_TRANSPARENT);
+        dc.fillRectangle(cx - iw / 2, mid, iw, bot - bulb - mid);
+        dc.fillCircle(cx, bot - bulb, ir);
+        dc.setColor(Gfx.COLOR_LT_GRAY, Gfx.COLOR_TRANSPARENT);
+        for (var i = 0; i < 5; i += 1) {
+            var y = top + tube / 2 + ((bot - bulb - top - tube) * i) / 4;
+            dc.fillRectangle(cx + tube / 2 + 3, y - 1, (i % 2 == 0) ? 7 : 4, 2);
+        }
     }
 
     // Arc from 12 o'clock clockwise with an arrow head at its tip. The arrow
     // points the way the arc grows; its base is as wide as the ring and its
     // tip lies on the ring's centre line, so it stays inside the ring.
+    // frac is below 1 (a full lap is drawn as a circle, see drawRing).
     function drawRingArc(dc, cx, cy, r, pen, frac, color) {
         var deg = (360.0 * frac).toNumber();
         if (deg < 2) {
             return;
-        }
-        if (deg > 359) {
-            deg = 359;
         }
         var end = 90 - deg;
         if (end < 0) {
@@ -436,10 +372,7 @@ module Util {
         var w = dc.getWidth();
         var cx = w / 2;
         var cy = dc.getHeight() / 2;
-        var pen = w / 28;
-        if (pen < 6) {
-            pen = 6;
-        }
+        var pen = ringPen(dc);
         var r = w / 2 - pen / 2 - 2;
         dc.setPenWidth(pen);
         if (ratio >= 2.0) {

@@ -63,7 +63,7 @@ var gLastSaveMs = null;
 // Garmin has no "sauna" or "cold plunge" activity type and Connect IQ apps
 // cannot add one, so activities are saved as type "Other" with their own name.
 // The watch allows only ONE recording at a time - that is why a session
-// session is saved either phase by phase or as one combined activity.
+// is saved either phase by phase or as one combined activity.
 class Recorder {
 
     var session = null;
@@ -118,9 +118,6 @@ class Recorder {
     var vSaunaType = null;
     var lapPending = false;     // one-activity session: close the lap of the finished phase when the next one starts
 
-    function initialize() {
-    }
-
     function isOpen() {
         return session != null;
     }
@@ -148,6 +145,7 @@ class Recorder {
             });
 
             var S = Fit.MESG_TYPE_SESSION;
+            var R = Fit.MESG_TYPE_RECORD;
             var hasCold = (k != REC_SAUNA);
             var hasSauna = (k != REC_COLD);
 
@@ -167,7 +165,7 @@ class Recorder {
             }
             if (hasSauna && saunaTemp != null) {
                 fSaunaT = session.createField("sauna_temp", FIELD_SAUNA_TEMP, Fit.DATA_TYPE_UINT8, { :mesgType => S, :units => "C" });
-                vSaunaT = (saunaTemp < 0) ? 0 : saunaTemp;
+                vSaunaT = saunaTemp;        // the question allows 38 °C and more
             }
             if (k == REC_SAUNA && saunaTypeName != null) {
                 fSaunaType = session.createField("sauna_type", FIELD_SAUNA_TYPE, Fit.DATA_TYPE_STRING, { :mesgType => S, :count => SAUNA_TYPE_BYTES });
@@ -180,9 +178,8 @@ class Recorder {
                 fSaunaTime = session.createField("sauna_time", FIELD_SAUNA_TIME, Fit.DATA_TYPE_UINT16, { :mesgType => S, :units => "s" });
             }
 
-            fHrv = session.createField("hrv_rmssd", FIELD_HRV, Fit.DATA_TYPE_UINT16, { :mesgType => Fit.MESG_TYPE_RECORD, :units => "ms" });
+            fHrv = session.createField("hrv_rmssd", FIELD_HRV, Fit.DATA_TYPE_UINT16, { :mesgType => R, :units => "ms" });
             fHrvAvg = session.createField("hrv_avg", FIELD_HRV_AVG, Fit.DATA_TYPE_UINT16, { :mesgType => S, :units => "ms" });
-            var R = Fit.MESG_TYPE_RECORD;
             fResp = session.createField("respiration", FIELD_RESP, Fit.DATA_TYPE_UINT8, { :mesgType => R, :units => "brpm" });
             fStress = session.createField("stress", FIELD_STRESS, Fit.DATA_TYPE_UINT8, { :mesgType => R, :units => "/100" });
             fRespAvg = session.createField("resp_avg", FIELD_RESP_AVG, Fit.DATA_TYPE_UINT8, { :mesgType => S, :units => "brpm" });
@@ -308,14 +305,12 @@ class Recorder {
         applyAll();
     }
 
-    // Called once per second while recording, with the current RMSSD (ms).
+    // Called once per second while recording, with the current RMSSD (ms;
+    // at most a few hundred - see SessionModel.onBeats).
     function setHrv(v) {
         try {
             if (fHrv == null || v == null || session == null || !session.isRecording()) {
                 return;
-            }
-            if (v > 65000) {
-                v = 65000;
             }
             fHrv.setData(v);
             hrvSum += v;
@@ -349,11 +344,10 @@ class Recorder {
     }
 
     // Weather at the place of the plunge, stored with the lap(s) of the activity.
-    // Must be called right after open(); null values are left out.
+    // Part of open(): the fields must exist before the recording starts. Values
+    // the watch does not have (null) or that make no sense are left out. A
+    // failure here costs the weather only, not the recording.
     function setWeather(air, feels, wind, humid) {
-        if (session == null) {
-            return;
-        }
         try {
             var L = Fit.MESG_TYPE_LAP;
             if (air != null && air > -100 && air < 100) {
@@ -416,11 +410,7 @@ class Recorder {
     }
 
     // Name of the phase the current lap belongs to (combined session activity).
-    // Name of the phase the current lap belongs to (combined session activity).
     function setPhase(name) {
-        if (name == null) {
-            return;
-        }
         vPhase = fitText(name, 7);
         applyAll();
     }
@@ -439,13 +429,12 @@ class Recorder {
     // Cuts a text so that its UTF-8 form fits into maxBytes (FIT string fields have a fixed size).
     function fitText(text, maxBytes) {
         var t = text;
-        while (t.length() > 1 && t.toUtf8Array().size() > maxBytes) {
+        while (t.toUtf8Array().size() > maxBytes) {
             t = t.substring(0, t.length() - 1);
         }
         return t;
     }
 
-    // Body Battery (0-100) at the start of the session and now.
     // Body Battery (0-100) at the start of the session and now.
     function setBodyBattery(before, after) {
         if (before != null && before >= 0 && before <= 100) {
@@ -487,8 +476,10 @@ class Recorder {
                 session.stop();
             }
             ok = session.save();
+            if (!ok) {
+                session.discard();      // not saved: do not leave the recording open on the watch
+            }
         } catch (e) {
-            ok = false;
             // a save that fails still leaves the recording open on the watch: close it
             try {
                 session.discard();

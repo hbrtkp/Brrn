@@ -15,7 +15,7 @@ module Cfg {
         try {
             v = App.Properties.getValue(key);
         } catch (e) {
-            v = null;
+            // unknown key or unreadable settings: the default is used
         }
         if (v == null) {
             return def;

@@ -8,7 +8,7 @@ using Toybox.System as Sys;
 
 // The main screen: ready -> phase -> transition -> phase -> ...
 // All positions are fractions of the screen size, so the same code works on
-// 218 px up to 454 px round displays.
+// 218 px up to 466 px round displays.
 class SessionView extends Ui.View {
 
     var m;
@@ -112,16 +112,14 @@ class SessionView extends Ui.View {
         drawRows(dc, rows, 0.30, 0.105, EDGE);
     }
 
-    // "62" before anything changed, "62 → 58" once it has.
+    // "62" before anything changed, "62 → 58" once it has. A reading is
+    // never lost again, so a known start value means a known current one.
     function bbText() {
-        if (m.bbStart == null && m.bbNow == null) {
+        if (m.bbNow == null) {
             return "--";
         }
-        if (m.bbStart == null) {
+        if (m.bbStart == null || m.bbNow == m.bbStart) {
             return m.bbNow.format("%d");
-        }
-        if (m.bbNow == null || m.bbNow == m.bbStart) {
-            return m.bbStart.format("%d");
         }
         return m.bbStart.format("%d") + " → " + m.bbNow.format("%d");
     }
@@ -160,23 +158,14 @@ class SessionView extends Ui.View {
         dc.drawText(xx(dc, fx), yy(dc, fy), font, s, Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
     }
 
-    // First line of the phase screen: never closer to the top than the ring allows.
-    function topLineY(dc, f) {
-        var y = yy(dc, f);
-        var minY = Util.ringInset(dc) + dc.getFontHeight(Util.font(F_XT)) / 2 + 2;
-        return (y < minY) ? minY : y;
-    }
-
-    // Big timer; falls back to a smaller font when the text would be too wide.
+    // Big timer; steps down to a smaller number font while the text is too
+    // wide (a phase of 100 minutes and more).
     function drawTimer(dc, fy, s, color, big) {
-        var font = big ? Util.font(F_NUM_L) : Util.font(F_NUM_M);
-        if (dc.getTextWidthInPixels(s, font) > dc.getWidth() * 0.74) {
-            font = Util.font(F_NUM_M);
+        var role = big ? F_NUM_L : F_NUM_M;
+        while (role > F_NUM_S && dc.getTextWidthInPixels(s, Util.font(role)) > dc.getWidth() * 0.74) {
+            role -= 1;
         }
-        if (dc.getTextWidthInPixels(s, font) > dc.getWidth() * 0.74) {
-            font = Util.font(F_NUM_S);
-        }
-        txt(dc, 0.5, fy, font, s, color);
+        txt(dc, 0.5, fy, Util.font(role), s, color);
     }
 
     // Heart rate and temperature as one group in the middle of the screen:
@@ -233,9 +222,6 @@ class SessionView extends Ui.View {
         }
         var w = dc.getWidth();
         var pitch = (w * 0.56 / HR_COLS).toNumber();
-        if (pitch < 2) {
-            pitch = 2;
-        }
         var band = dc.getHeight() / 13;         // height of the chart
         var lo = m.hrLo - 3;
         var span = m.hrHi - lo;
@@ -275,20 +261,20 @@ class SessionView extends Ui.View {
         }
     }
 
-    // Thin bar showing all phases of a session.
+    // Thin bar showing all phases of a session. It never grows wider than
+    // 56 % of the screen: with many rounds the gaps shrink to one pixel
+    // (40 phases on the smallest screen: 2 px each).
     function drawStrip(dc, y, currentFrac) {
         var n = m.plan.size();
         var tw = xx(dc, 0.56);
         var gap = 2;
         var seg = (tw - gap * (n - 1)) / n;
         if (seg < 3) {
-            seg = 3;
+            gap = 1;
+            seg = (tw - (n - 1)) / n;
         }
         var x = (dc.getWidth() - (seg * n + gap * (n - 1))) / 2;
         var hgt = dc.getHeight() / 65;
-        if (hgt < 3) {
-            hgt = 3;
-        }
         for (var i = 0; i < n; i += 1) {
             var k = m.plan[i];
             dc.setColor(Util.kindDim(k), Gfx.COLOR_TRANSPARENT);
@@ -382,7 +368,7 @@ class SessionView extends Ui.View {
         // top: the round number (session only)
         if (m.mode == M_CONTRAST) {
             dc.setColor(gray, Gfx.COLOR_TRANSPARENT);
-            var yr = topLineY(dc, 0.175);
+            var yr = yy(dc, 0.175);
             dc.drawText(xx(dc, 0.5), yr, Util.font(F_XT), Util.str(Rez.Strings.LblRound) + " " + m.roundNo().format("%d") + (m.unlimited ? "" : (" / " + m.rounds.format("%d"))), Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
             // bar of all phases, right under the round number
             if (!m.unlimited) {
@@ -427,7 +413,7 @@ class SessionView extends Ui.View {
         Util.drawDashedRing(dc);
 
         dc.setColor(gray, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(xx(dc, 0.5), topLineY(dc, 0.185), Util.font(F_XT), Util.str(Rez.Strings.LblTransition), Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(xx(dc, 0.5), yy(dc, 0.185), Util.font(F_XT), Util.str(Rez.Strings.LblTransition), Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
         drawTimer(dc, 0.33, Util.fmtTime(m.transSec()), gray, false);
         // middle line: BACK warning (wide enough here) or the "not counted" note
         var left = m.recLeft();
@@ -441,9 +427,6 @@ class SessionView extends Ui.View {
             var bx = (dc.getWidth() - bw) / 2;
             var by = yy(dc, 0.455);
             var bh = dc.getHeight() / 65;
-            if (bh < 3) {
-                bh = 3;
-            }
             dc.setColor(Gfx.COLOR_DK_GRAY, Gfx.COLOR_TRANSPARENT);
             dc.fillRoundedRectangle(bx, by, bw, bh, bh / 2);
             dc.setColor(Util.iceColor(), Gfx.COLOR_TRANSPARENT);
@@ -464,9 +447,9 @@ class SessionView extends Ui.View {
         drawHrRow(dc, 0.765, null, K_COLD);
 
         if (m.rec.busy()) {
-            Util.drawFit(dc, Y_HINT, Util.font(F_XT), Util.str((m.queuedStartMs != null) ? Rez.Strings.HintQueued : Rez.Strings.HintSaving), (m.queuedStartMs != null) ? Util.kindColor(k) : gray, 10);
+            Util.drawFit(dc, Y_HINT, Util.font(F_XT), Util.str((m.queuedStartMs != null) ? Rez.Strings.HintQueued : Rez.Strings.HintSaving), (m.queuedStartMs != null) ? Util.kindColor(k) : gray, DASH_INSET);
         } else {
-            Util.drawFit(dc, Y_HINT, Util.font(F_XT), Util.str(Rez.Strings.HintEnter), Util.kindColor(k), 10);
+            Util.drawFit(dc, Y_HINT, Util.font(F_XT), Util.str(Rez.Strings.HintEnter), Util.kindColor(k), DASH_INSET);
         }
     }
 }
@@ -492,18 +475,12 @@ class SessionDelegate extends ButtonsDelegate {
         return onBack();
     }
 
+    // Session: the same phase can be started again. Single modes: nothing is
+    // left of the session, so it closes without a summary.
     function discardNow() {
         m.discardPhase();
-        afterDiscard();
-    }
-
-    function afterDiscard() {
         if (m.state == ST_DONE) {
-            if (m.isEmpty()) {
-                getApp().flow.cancel();     // single mode: nothing left, back to the menu
-            } else {
-                getApp().flow.afterSession();
-            }
+            getApp().flow.cancel();
         } else {
             Ui.requestUpdate();
         }
@@ -542,10 +519,21 @@ class SessionDelegate extends ButtonsDelegate {
             getApp().flow.cancel();
             return true;
         }
+        if (m.alarmActive()) {
+            // the first BACK during a limit alarm only silences it (until the phase ends)
+            m.muteAlarm();
+            Util.vibeShort();
+            Ui.requestUpdate();
+            return true;
+        }
         var now = Sys.getTimer();
         if (m.backArmedMs != null && (now - m.backArmedMs) < 3000) {
             m.finishEarly();
-            getApp().flow.afterSession();
+            if (m.nothingDone()) {
+                getApp().flow.cancel();     // every phase was discarded: no summary, no empty activity
+            } else {
+                getApp().flow.afterSession();
+            }
         } else {
             m.backArmedMs = now;
             Util.vibeShort();
@@ -565,10 +553,6 @@ class SessionDelegate extends ButtonsDelegate {
     // discarding stays on the BACK button held for 1.5 s.
     function onSwipePage(step) {
         view.nextPage(step);
-        return true;
-    }
-
-    function onMenu() {
         return true;
     }
 }

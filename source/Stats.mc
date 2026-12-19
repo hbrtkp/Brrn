@@ -29,7 +29,7 @@ module Stats {
         try {
             d = App.Storage.getValue("seasons");
         } catch (e) {
-            d = null;
+            // storage could not be read: the same as nothing stored
         }
         if (d == null || !(d instanceof Lang.Dictionary)) {
             d = {};
@@ -107,7 +107,7 @@ module Stats {
         try {
             d = App.Storage.getValue("last");
         } catch (e) {
-            d = null;
+            // storage could not be read: the defaults below are used
         }
         if (d == null || !(d instanceof Lang.Dictionary)) {
             d = {};
@@ -154,6 +154,7 @@ module Stats {
 const Y_TITLE = 0.15;     // small grey title of an information screen
 const Y_HINT = 0.87;      // button hint at the bottom
 const EDGE = 3;           // free margin at the edge of a screen without a ring
+const DASH_INSET = 10;    // the same on the transition screen, whose dashed ring takes the outer 8 px
 
 // Draws "label ........ value" rows; used by the stats, summary and data pages.
 // On a round screen the lower and upper rows have less room, so each row is

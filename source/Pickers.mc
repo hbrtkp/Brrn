@@ -20,7 +20,7 @@ class NumPickerView extends Ui.View {
     var minV;
     var maxV;
     var step;
-    var unit;       // text shown next to the number, e.g. "°C" (may be "")
+    var unit;       // text shown next to the number, e.g. "°C" ("" = none)
     var labels;     // optional: one word per value, shown under the number
     var icon = ICON_NONE;   // small symbol above the title
     var textOnly = false;   // true: a list of words (labels) instead of a number
@@ -92,49 +92,43 @@ class NumPickerView extends Ui.View {
         // every question screen has its title on the same line, icon or not
         Util.drawFit(dc, 0.20, Util.font(F_XT), title, color, EDGE);
 
-        // up / down arrows
+        // up / down arrows: a list and a wrapping number always show both, a
+        // plain number only the directions in which it can still change
         var a = w / 26;
         var yUp = (h * 0.285).toNumber();
         var yDn = (h * 0.625).toNumber();
+        var loops = textOnly || wrap;
         dc.setColor(Gfx.COLOR_DK_GRAY, Gfx.COLOR_TRANSPARENT);
-        if (textOnly) {
-            // list: both arrows always shown, the chosen word in the middle
-            dc.fillPolygon([[cx - a, yUp + a / 2], [cx + a, yUp + a / 2], [cx, yUp - a / 2]]);
-            dc.fillPolygon([[cx - a, yDn - a / 2], [cx + a, yDn - a / 2], [cx, yDn + a / 2]]);
-            dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(cx, (h * 0.455).toNumber(), Util.font(F_MED), labels[value - minV], C);
-            dc.setColor(Gfx.COLOR_LT_GRAY, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(cx, (h * 0.705).toNumber(), Util.font(F_XT), (value - minV + 1).format("%d") + " / " + labels.size().format("%d"), C);
-            drawHints(dc);
-            return;
-        }
-        if (wrap || value + step <= maxV) {
+        if (loops || value + step <= maxV) {
             dc.fillPolygon([[cx - a, yUp + a / 2], [cx + a, yUp + a / 2], [cx, yUp - a / 2]]);
         }
-        if (wrap || value - step >= minV) {
+        if (loops || value - step >= minV) {
             dc.fillPolygon([[cx - a, yDn - a / 2], [cx + a, yDn - a / 2], [cx, yDn + a / 2]]);
         }
 
-        var num = value.format("%d");
-        var font = Util.font(F_NUM_L);
+        var midY = (h * 0.455).toNumber();
+        var lowY = (h * 0.705).toNumber();
         dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
-        if (value == 0 && zeroLabel != null) {
-            dc.drawText(cx, (h * 0.455).toNumber(), Util.font(F_MED), zeroLabel, C);
-            drawHints(dc);
-            return;
-        }
-        dc.drawText(cx, (h * 0.455).toNumber(), font, num, C);
-        if (unit != null && unit.length() > 0) {
-            var nw = dc.getTextWidthInPixels(num, font);
+        if (textOnly) {
+            // list: the chosen word in the middle, its position below
+            dc.drawText(cx, midY, Util.font(F_MED), labels[value - minV], C);
             dc.setColor(Gfx.COLOR_LT_GRAY, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(cx + nw / 2 + 4, (h * 0.395).toNumber(), Util.font(F_SMALL), unit, Gfx.TEXT_JUSTIFY_LEFT | Gfx.TEXT_JUSTIFY_VCENTER);
-        }
-
-        if (labels != null) {
-            var i = value - minV;
-            if (i >= 0 && i < labels.size()) {
+            dc.drawText(cx, lowY, Util.font(F_XT), (value - minV + 1).format("%d") + " / " + labels.size().format("%d"), C);
+        } else if (value == 0 && zeroLabel != null) {
+            dc.drawText(cx, midY, Util.font(F_MED), zeroLabel, C);
+        } else {
+            var num = value.format("%d");
+            var font = Util.font(F_NUM_L);
+            dc.drawText(cx, midY, font, num, C);
+            if (unit.length() > 0) {
+                var nw = dc.getTextWidthInPixels(num, font);
+                dc.setColor(Gfx.COLOR_LT_GRAY, Gfx.COLOR_TRANSPARENT);
+                dc.drawText(cx + nw / 2 + 4, (h * 0.395).toNumber(), Util.font(F_SMALL), unit, Gfx.TEXT_JUSTIFY_LEFT | Gfx.TEXT_JUSTIFY_VCENTER);
+            }
+            if (labels != null) {
+                // a word for the value (the feeling: one label for each of 1-5)
                 dc.setColor(color, Gfx.COLOR_TRANSPARENT);
-                dc.drawText(cx, (h * 0.705).toNumber(), Util.font(F_ROW), labels[i], C);
+                dc.drawText(cx, lowY, Util.font(F_ROW), labels[value - minV], C);
             }
         }
 

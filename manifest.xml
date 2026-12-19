@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!-- Copyright (c) 2026 Hubert Kapuściński. All rights reserved. Author: Hubert Kapuściński -->
-<!-- Brrn: cold plunge / sauna / contrast session recorder for Garmin Forerunner -->
+<!-- Brrn: cold plunge / sauna / session recorder for Garmin watches -->
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
     <iq:application id="29dcc6eb411246f799fcd1cab034824b" type="watch-app" name="@Strings.AppName" entry="BrrnApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0">
         <iq:products>
@@ -103,6 +103,25 @@
             <iq:product id="vivoactive4s"/>
             <iq:product id="vivoactive5"/>
             <iq:product id="vivoactive6"/>
+            <iq:product id="instinct3amoled45mm"/>
+            <iq:product id="instinct3amoled50mm"/>
+            <iq:product id="instinctcrossoveramoled"/>
+            <iq:product id="venu"/>
+            <iq:product id="venud"/>
+            <iq:product id="venu2"/>
+            <iq:product id="venu2plus"/>
+            <iq:product id="venu2s"/>
+            <iq:product id="venu3"/>
+            <iq:product id="venu3s"/>
+            <iq:product id="venu441mm"/>
+            <iq:product id="venu445mm"/>
+            <iq:product id="d2air"/>
+            <iq:product id="d2airx10"/>
+            <iq:product id="legacyherocaptainmarvel"/>
+            <iq:product id="legacyherofirstavenger"/>
+            <iq:product id="legacysagadarthvader"/>
+            <iq:product id="legacysagarey"/>
+            <iq:product id="approachs50"/>
         </iq:products>
         <iq:permissions>
             <iq:uses-permission id="Fit"/>

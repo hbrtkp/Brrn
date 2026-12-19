@@ -20,7 +20,7 @@
         <fitField id="14" displayInActivitySummary="true" sortOrder="14" precision="0" dataLabel="@Strings.FBbEnd" unitLabel="@Strings.UOf100" />
         <fitField id="15" displayInActivitySummary="true" sortOrder="15" precision="0" dataLabel="@Strings.FRespAvg" unitLabel="@Strings.UBrpm" />
         <fitField id="16" displayInActivitySummary="true" sortOrder="16" precision="0" dataLabel="@Strings.FStressAvg" unitLabel="@Strings.UOf100" />
-        <!-- lap fields: weather at the start (cold plunge) and the phase of each lap (combined contrast activity) -->
+        <!-- lap fields: weather at the start (cold plunge) and the phase of each lap (session saved as one activity) -->
         <fitField id="17" displayInActivityLaps="true" displayInActivitySummary="false" sortOrder="17" precision="0" dataLabel="@Strings.FAir" unitLabel="@Strings.UDeg" />
         <fitField id="18" displayInActivityLaps="true" displayInActivitySummary="false" sortOrder="18" precision="0" dataLabel="@Strings.FFeels" unitLabel="@Strings.UDeg" />
         <fitField id="19" displayInActivityLaps="true" displayInActivitySummary="false" sortOrder="19" precision="0" dataLabel="@Strings.FWind" unitLabel="@Strings.UKmh" />

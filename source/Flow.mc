@@ -15,18 +15,15 @@ class Flow {
     var model = null;
     var last = null;
 
-    function initialize() {
-    }
-
     function startMode(mode) {
         model = new SessionModel(mode);
         last = Stats.loadLast();
         if (model.hasCold()) {
             var v = waterTempPicker();
-            Ui.pushView(v, new NumPickerDelegate(v, method(:onWaterTemp), method(:onWaterTempSkipped)), Ui.SLIDE_LEFT);
+            Ui.pushView(v, new NumPickerDelegate(v, method(:onWaterTemp), method(:askWaterType)), Ui.SLIDE_LEFT);
         } else {
             var v2 = saunaTempPicker();
-            Ui.pushView(v2, new NumPickerDelegate(v2, method(:onSaunaTemp), method(:onSaunaTempSkipped)), Ui.SLIDE_LEFT);
+            Ui.pushView(v2, new NumPickerDelegate(v2, method(:onSaunaTemp), method(:afterSaunaTemp)), Ui.SLIDE_LEFT);
         }
     }
 
@@ -61,14 +58,10 @@ class Flow {
         return v;
     }
 
-    // BACK on a question skips it: the value stays unknown for this session
-    // (the remembered default is kept for next time). To leave without a
-    // session, press BACK on the "ready" screen.
-    function onWaterTempSkipped() {
-        model.waterTemp = null;
-        askWaterType();
-    }
-
+    // BACK on a question skips it: the delegate goes straight to the next
+    // step, so the value stays unknown (null) for this session and the
+    // remembered default is kept for next time. To leave without a session,
+    // press BACK on the "ready" screen.
     function onWaterTemp(value) {
         model.waterTemp = Util.dispToC(value);
         askWaterType();
@@ -80,7 +73,7 @@ class Flow {
         var v = new NumPickerView(Util.str(Rez.Strings.TitleWaterType), Util.iceColor(), last["wtype"], 0, names.size() - 1, 1, "", names);
         v.textOnly = true;
         v.icon = ICON_WATER;
-        Ui.switchToView(v, new NumPickerDelegate(v, method(:onWaterType), method(:onWaterTypeSkipped)), Ui.SLIDE_LEFT);
+        Ui.switchToView(v, new NumPickerDelegate(v, method(:onWaterType), method(:afterWaterQuestions)), Ui.SLIDE_LEFT);
     }
 
     function onWaterType(index) {
@@ -89,24 +82,15 @@ class Flow {
         afterWaterQuestions();
     }
 
-    function onWaterTypeSkipped() {
-        model.waterType = null;
-        model.waterTypeName = null;
-        afterWaterQuestions();
-    }
-
+    // Only a session gets here with a sauna ahead. Its temperature is asked
+    // now, once - unless "temperature per sauna" asks before every sauna.
     function afterWaterQuestions() {
-        if (model.hasSauna() && !(model.mode == M_CONTRAST && model.askSauna)) {
+        if (model.hasSauna() && !model.askSauna) {
             var v = saunaTempPicker();
-            Ui.switchToView(v, new NumPickerDelegate(v, method(:onSaunaTemp), method(:onSaunaTempSkipped)), Ui.SLIDE_LEFT);
+            Ui.switchToView(v, new NumPickerDelegate(v, method(:onSaunaTemp), method(:afterSaunaTemp)), Ui.SLIDE_LEFT);
         } else {
             goSession();
         }
-    }
-
-    function onSaunaTempSkipped() {
-        model.saunaTemp = null;
-        afterSaunaTemp();
     }
 
     function onSaunaTemp(value) {
@@ -119,7 +103,7 @@ class Flow {
     function afterSaunaTemp() {
         if (model.mode == M_SAUNA) {
             var v = saunaTypePicker();
-            Ui.switchToView(v, new NumPickerDelegate(v, method(:onSaunaType), method(:onSaunaTypeSkipped)), Ui.SLIDE_LEFT);
+            Ui.switchToView(v, new NumPickerDelegate(v, method(:onSaunaType), method(:goSession)), Ui.SLIDE_LEFT);
         } else {
             goSession();
         }
@@ -132,11 +116,6 @@ class Flow {
 
     function onSaunaType(index) {
         setSaunaType(index);
-        goSession();
-    }
-
-    function onSaunaTypeSkipped() {
-        setSaunaType(null);
         goSession();
     }
 
@@ -194,9 +173,8 @@ class Flow {
         Ui.requestUpdate();
     }
 
-    // Session ended: ask how the user feels (BACK skips the question).
-    // Separate activities: the feeling is asked after each phase, before its activity is saved.
-    function askPhaseFeeling() {
+    // "How do you feel?": 1-5 with a word for each value, "good" suggested.
+    function feelingPicker() {
         var labels = [
             Util.str(Rez.Strings.Feel1),
             Util.str(Rez.Strings.Feel2),
@@ -204,7 +182,13 @@ class Flow {
             Util.str(Rez.Strings.Feel4),
             Util.str(Rez.Strings.Feel5)
         ];
-        var v = new NumPickerView(Util.str(Rez.Strings.TitleFeeling), Util.iceColor(), 4, 1, 5, 1, "", labels);
+        return new NumPickerView(Util.str(Rez.Strings.TitleFeeling), Util.iceColor(), 4, 1, 5, 1, "", labels);
+    }
+
+    // Separate activities: the feeling is asked after each phase, before its
+    // activity is saved (BACK skips the question).
+    function askPhaseFeeling() {
+        var v = feelingPicker();
         Ui.pushView(v, new NumPickerDelegate(v, method(:onPhaseFeeling), method(:onPhaseFeelingSkipped)), Ui.SLIDE_UP);
     }
 
@@ -227,6 +211,7 @@ class Flow {
         }
     }
 
+    // Session ended: the feeling of the whole session is asked once, then the summary.
     function afterSession() {
         if (model.needsFeeling()) {
             askPhaseFeeling();          // the finished phase is saved first, then the summary
@@ -236,24 +221,12 @@ class Flow {
             showSummary();              // every activity already has its own feeling
             return;
         }
-        var labels = [
-            Util.str(Rez.Strings.Feel1),
-            Util.str(Rez.Strings.Feel2),
-            Util.str(Rez.Strings.Feel3),
-            Util.str(Rez.Strings.Feel4),
-            Util.str(Rez.Strings.Feel5)
-        ];
-        var v = new NumPickerView(Util.str(Rez.Strings.TitleFeeling), Util.iceColor(), 4, 1, 5, 1, "", labels);
-        Ui.switchToView(v, new NumPickerDelegate(v, method(:onFeeling), method(:onFeelingSkipped)), Ui.SLIDE_LEFT);
+        var v = feelingPicker();
+        Ui.switchToView(v, new NumPickerDelegate(v, method(:onFeeling), method(:showSummary)), Ui.SLIDE_LEFT);
     }
 
     function onFeeling(value) {
         model.feeling = value;
-        showSummary();
-    }
-
-    function onFeelingSkipped() {
-        model.feeling = null;
         showSummary();
     }
 
@@ -263,21 +236,23 @@ class Flow {
     }
 
     // Summary closed. save == false throws away a recording that is still open.
+    // A second call (a button pressed again while the screen is closing) does nothing.
     function finish(save) {
         if (model != null) {
             model.finish(save);
             model = null;
+            Ui.popView(Ui.SLIDE_RIGHT);
         }
-        Ui.popView(Ui.SLIDE_RIGHT);
     }
 
-    // BACK on the "ready" screen, before anything was recorded.
+    // Leaving without a summary: BACK on the "ready" screen, or nothing left
+    // after a discarded phase.
     function cancel() {
         if (model != null) {
             model.cancel();
             model = null;
+            Ui.popView(Ui.SLIDE_RIGHT);
         }
-        Ui.popView(Ui.SLIDE_RIGHT);
     }
 
     // The app is being closed by the system.

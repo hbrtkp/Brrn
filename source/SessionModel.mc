@@ -101,12 +101,13 @@ class SessionModel {
     var pPeak = null;
     var sessionStartMs = null;
     var pSettle = null;
-    var targetHit = false;
     var limitTime = false;
     var limitHr = false;
+    var alarmMuted = false;   // BACK was pressed during a limit alarm: silent until the phase ends
     var lastHrAlarm = -1000;
 
     var backArmedMs = null;
+    var discardedMs = null;    // when the last phase was discarded (for the on-screen note)
     var queuedStartMs = null;  // START pressed while the previous activity was still being written
     var gpsActive = false;
     var gpsFix = false;
@@ -120,7 +121,6 @@ class SessionModel {
     var settle = null;        // seconds until HR dropped 10 bpm below the entry peak (first plunge)
     var recHr;                // heart rate 60 s after leaving, index = phase kind
     var recStartMs = null;
-    var recHr0 = null;
     var recKind = K_COLD;
 
     function initialize(m) {
@@ -211,11 +211,9 @@ class SessionModel {
         return (Sys.getTimer() - transStartMs) / 1000;
     }
 
-    // Seconds since the first phase started, transitions included.
+    // Seconds since the first phase started, transitions included. Only the
+    // data pages ask for it, and they exist from the first phase on.
     function sessionSec() {
-        if (sessionStartMs == null) {
-            return 0;
-        }
         return (Sys.getTimer() - sessionStartMs) / 1000;
     }
 
@@ -282,7 +280,6 @@ class SessionModel {
         return loT + " / " + hiT;
     }
 
-
     // ---- life cycle -------------------------------------------------------
 
     // Called when the session screen appears for the first time.
@@ -291,16 +288,13 @@ class SessionModel {
             return;
         }
         started = true;
-        state = ST_READY;
         Sensor.setEnabledSensors([Sensor.SENSOR_HEARTRATE]);
         readHr();               // show the heart rate at once, not after the first tick
         readWatchTemp();
         readBody();
         readMaxHr();
-        if (plan[0] == K_COLD || mode == M_CONTRAST) {
+        if (hasCold()) {
             readWeather();      // only a plunge stores weather; a sauna-only session never asks the watch
-        } else {
-            weather = null;
         }
         bbStart = readBodyBattery();
         bbNow = bbStart;
@@ -332,13 +326,14 @@ class SessionModel {
             endPhase();
             if (idx >= plan.size()) {
                 state = ST_DONE;
+                gpsOff();       // a short last plunge may end before the GPS was switched off
             }
         }
     }
 
-    // BACK pressed twice: finish the session now.
+    // BACK pressed twice: finish the session now. (A START that was still
+    // waiting for the watch is dropped by the next tick.)
     function finishEarly() {
-        queuedStartMs = null;
         if (state == ST_PHASE) {
             endPhase();
         }
@@ -351,12 +346,8 @@ class SessionModel {
     // same phase can be started again. Single modes: nothing is left, the
     // session is over. One-activity session: the phase is not counted (its
     // seconds stay in the file, a FIT file cannot be cut).
-    var discardedMs = null;      // when the last phase was discarded (for the on-screen note)
-
+    // Called only while a phase is running.
     function discardPhase() {
-        if (state != ST_PHASE) {
-            return;
-        }
         var k = plan[idx];
         if (isCombined()) {
             rec.pause();
@@ -378,15 +369,8 @@ class SessionModel {
         }
     }
 
-    // True when the session has nothing saved and nothing open (after a discard in a single mode).
-    function isEmpty() {
-        return rec.savedCount == 0 && !rec.isOpen();
-    }
-
+    // Called only when the watch is ready for a new recording (see next() and onTick()).
     function startPhase() {
-        if (rec.busy()) {
-            return;     // the watch is still writing the previous activity
-        }
         var k = plan[idx];
         if (isCombined()) {
             if (!rec.isOpen()) {
@@ -412,9 +396,9 @@ class SessionModel {
         pHrMax = null;
         pPeak = null;
         pSettle = null;
-        targetHit = false;
         limitTime = false;
         limitHr = false;
+        alarmMuted = false;
         lastHrAlarm = -1000;
         recStartMs = null;      // a new phase cancels the "60 s after leaving" measurement
         if (k == K_SAUNA) {
@@ -456,9 +440,8 @@ class SessionModel {
             rec.pause();        // single mode: saved or discarded on the summary screen
         }
 
-        // measure how the heart rate changes in the next 60 seconds
+        // the heart rate is read again 60 seconds from now
         recKind = k;
-        recHr0 = hr;
         recStartMs = Sys.getTimer();
 
         idx += 1;
@@ -482,9 +465,6 @@ class SessionModel {
     }
 
     function savePending(f) {
-        if (!pendingSave) {
-            return;
-        }
         pendingSave = false;
         if (f != null) {
             rec.setFeeling(f);
@@ -499,17 +479,22 @@ class SessionModel {
             if (save) {
                 bbNow = keepBodyBattery(readBodyBattery(), bbNow);
                 rec.setBodyBattery(bbStart, bbNow);
-                rec.setFeeling(feeling);
-                rec.setTotals(count[K_SAUNA] > count[K_COLD] ? count[K_SAUNA] : count[K_COLD], total[K_COLD], total[K_SAUNA]);
-                rec.save();
+                saveOpen();
             } else {
                 rec.discard();
             }
         }
-        if (rec.savedCount > 0 && (save || mode == M_CONTRAST)) {
+        if (rec.savedCount > 0) {
             recordStats();
         }
         shutdown();
+    }
+
+    // Writes the values of the whole session into the open recording and saves it.
+    function saveOpen() {
+        rec.setFeeling(feeling);
+        rec.setTotals(count[K_SAUNA] > count[K_COLD] ? count[K_SAUNA] : count[K_COLD], total[K_COLD], total[K_SAUNA]);
+        rec.save();
     }
 
     // Season statistics. A session counts as ONE entry to the water and ONE to
@@ -530,14 +515,18 @@ class SessionModel {
         shutdown();
     }
 
-    // The app is closing unexpectedly: keep whatever was recorded.
+    // The app is closing unexpectedly: keep whatever was recorded. A recording
+    // in which every phase was discarded holds nothing worth keeping.
     function emergencySave() {
-        pendingSave = false;
         if (state == ST_PHASE) {
             endPhase();             // book the phase in progress, it is being saved anyway
         }
         if (rec.isOpen()) {
-            rec.save();
+            if (nothingDone()) {
+                rec.discard();
+            } else {
+                saveOpen();
+            }
         }
         if (rec.savedCount > 0) {
             recordStats();          // finished phases still count, even without the summary
@@ -556,6 +545,22 @@ class SessionModel {
         Sensor.setEnabledSensors([]);
     }
 
+    // A limit alarm (time or heart rate) is sounding and has not been silenced yet.
+    function alarmActive() {
+        return state == ST_PHASE && (limitTime || limitHr) && !alarmMuted;
+    }
+
+    // Silences the limit alarm until the end of this phase. The red ring stays.
+    function muteAlarm() {
+        alarmMuted = true;
+        Util.lightOff();
+    }
+
+    // Nothing was counted and nothing was saved (every phase was discarded).
+    function nothingDone() {
+        return count[K_COLD] + count[K_SAUNA] == 0 && rec.savedCount == 0;
+    }
+
     // ---- once per second --------------------------------------------------
 
     function onTick() {
@@ -571,16 +576,13 @@ class SessionModel {
             if (state != ST_READY && state != ST_TRANS) {
                 queuedStartMs = null;           // the session went on another way
             } else if (!rec.busy()) {
-                var pressedMs = queuedStartMs;
                 var firstPhase = (sessionStartMs == null);
-                queuedStartMs = null;
                 startPhase();
-                if (state == ST_PHASE) {
-                    phaseStartMs = pressedMs;   // the phase began when START was pressed
-                    if (firstPhase) {
-                        sessionStartMs = pressedMs;
-                    }
+                phaseStartMs = queuedStartMs;   // the phase began when START was pressed
+                if (firstPhase) {
+                    sessionStartMs = queuedStartMs;
                 }
+                queuedStartMs = null;
             }
         }
 
@@ -707,14 +709,14 @@ class SessionModel {
     const RR_JUMP = 300;      // a larger step between two beats is treated as an artefact
 
     function hrvStart() {
-        if (hrvOn || !(Sensor has :registerSensorDataListener)) {
+        if (!(Sensor has :registerSensorDataListener)) {
             return;
         }
         try {
             Sensor.registerSensorDataListener(method(:onBeats), { :period => 1, :heartBeatIntervals => { :enabled => true } });
             hrvOn = true;
         } catch (e) {
-            hrvOn = false;
+            // the watch refused: the session runs without heart-rate variability
         }
     }
 
@@ -832,7 +834,7 @@ class SessionModel {
                 weather = [air, feels, wind, humid];
             }
         } catch (e) {
-            weather = null;     // the weather service failed: the plunge is recorded without it
+            // the weather service failed: the plunge is recorded without it
         }
     }
 
@@ -911,7 +913,7 @@ class SessionModel {
         limitHr = false;
         if (k == K_SAUNA && hrLimit > 0 && hr != null && hr >= hrLimit) {
             limitHr = true;
-            if (sec - lastHrAlarm >= 15) {
+            if (!alarmMuted && sec - lastHrAlarm >= 15) {
                 lastHrAlarm = sec;
                 Util.vibeAlarm();
                 Util.lightOn();
@@ -933,7 +935,7 @@ class SessionModel {
         // optional safety limit: strong alarm, repeated every 10 s
         if (lim > 0 && s >= lim) {
             limitTime = true;
-            if ((s - lim) % 10 == 0) {
+            if (!alarmMuted && (s - lim) % 10 == 0) {
                 Util.vibeAlarm();
                 Util.lightOn();
             }
@@ -941,7 +943,6 @@ class SessionModel {
         }
 
         if (tgt > 0 && s == tgt) {
-            targetHit = true;
             Util.vibeDouble();
             Util.lightOn();
             return;

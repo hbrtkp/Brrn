@@ -1,8 +1,8 @@
-# Brrn 1.3.0
+# Brrn 1.4.0
 
 [English](README.md) · **Polski**
 
-Aplikacja Connect IQ do morsowania, sauny i sesji (sauna i woda na zmianę) na zegarki Garmin z pięcioma przyciskami (fēnix, MARQ, epix, tactix, quatix, Enduro, Descent, D2, Approach i Forerunner) oraz dotykowe vívoactive 4, 4S, 5 i 6. Interfejs po polsku i po angielsku (język wybiera zegarek).
+Aplikacja Connect IQ do morsowania, sauny i sesji (sauna i woda na zmianę) na zegarki Garmin z pięcioma przyciskami (fēnix, MARQ, epix, tactix, quatix, Enduro, Descent, D2, Approach, Forerunner i Instinct AMOLED) oraz dotykowe vívoactive, Venu, D2 Air, Legacy i Approach S50. Interfejs po polsku i po angielsku (język wybiera zegarek).
 
 <a href="https://apps.garmin.com/pl-PL/apps/509bdea7-eaee-40ac-9df0-c5d15f6ef865"><img src="docs/connect-iq-badge.png" alt="Dostępne w Connect IQ Store" width="200"></a>
 
@@ -58,14 +58,15 @@ Przed sesją aplikacja pyta o temperaturę wody, rodzaj akwenu (lista alfabetycz
 | START | następny krok: wchodzę / wychodzę |
 | UP / DOWN | przełączanie czterech ekranów danych: główny → Czas (godzina, czasy, tętno) → Sesja (przebieg) → Ciało (tętno, zmienność, oddech, stres, Body Battery) |
 | BACK w pytaniach przed sesją | pomiń pytanie (wyjście do menu: BACK na ekranie „Gotowy”) |
+| BACK w trakcie alarmu limitu | wycisza alarm do końca fazy (czerwony pierścień zostaje); kolejne naciśnięcia działają jak zwykle |
 | BACK dwa razy (w ciągu 3 s) | zakończ całą sesję (po pierwszym naciśnięciu pojawia się czerwone ostrzeżenie) |
 | BACK przytrzymany 1,5 s (lub UP przy czerwonym ostrzeżeniu) | odrzuć bieżącą fazę: nie trafia do Garmin Connect ani do statystyk; w sesji ta sama faza zaczyna się od nowa, w morsowaniu i saunie powrót do menu |
-| dotyk | na zegarkach z pięcioma przyciskami wyłączony celowo – mokre palce i krople wody; dotyczy to także przesunięcia w prawo, które zegarek zamienia na BACK. Na vívoactive działa tylko przesunięcie w górę i w dół (opis niżej) |
+| dotyk | na zegarkach z pięcioma przyciskami wyłączony celowo – mokre palce i krople wody; dotyczy to także przesunięcia w prawo, które zegarek zamienia na BACK. Na zegarkach dotykowych działa tylko przesunięcie w górę i w dół (opis niżej) |
 | UP na pierwszym ekranie | test przycisków: pokazuje, co zegarek wysyła aplikacji dla przycisków i dotyku, a na dole, czy dotyk jest w tej wersji włączony (na zegarku z pięcioma przyciskami „touch off”); START zamyka |
 
-### Zegarki dotykowe (vívoactive 4, 4S, 5, 6)
+### Zegarki dotykowe (vívoactive, Venu, D2 Air, Legacy, Approach S50)
 
-Te zegarki mają dwa przyciski: górny to START, dolny to BACK. Oba działają tak, jak w tabeli wyżej. Przycisków UP i DOWN nie ma, więc zastępuje je przesunięcie palca po ekranie:
+Na tych zegarkach górny przycisk to START, a dolny to BACK. Oba działają tak, jak w tabeli wyżej. Przycisków UP i DOWN nie ma, więc zastępuje je przesunięcie palca po ekranie:
 
 | Gest | Co robi |
 |---|---|
@@ -75,7 +76,7 @@ Te zegarki mają dwa przyciski: górny to START, dolny to BACK. Oba działają t
 
 W trakcie fazy przesunięcie tylko zmienia ekran danych. Fazy nie da się odrzucić gestem, nawet przy czerwonym ostrzeżeniu: służy do tego BACK przytrzymany 1,5 s. Na pierwszym ekranie przesunięcie w dół otwiera test przycisków.
 
-Na zegarkach z pięcioma przyciskami te gesty nie działają. O tym, czy dotyk jest włączony, decyduje zasób wbudowany w wersję aplikacji dla danego modelu (`resources-vivoactive…/data`), a nie ustawienie ani oprogramowanie zegarka.
+Na zegarkach z pięcioma przyciskami te gesty nie działają. O tym, czy dotyk jest włączony, decyduje zasób wbudowany w wersję aplikacji dla danego modelu (`resources-<zegarek>/data`), a nie ustawienie ani oprogramowanie zegarka.
 
 Osiągnięcie celu czasu sygnalizuje podwójna wibracja; stoper liczy dalej, dopóki nie naciśniesz START, a pod nim pojawia się czas ponad cel (np. „cel 3:00   +1:23"). Pierścień wokół ekranu pokazuje postęp do celu, ze strzałką na końcu. Po celu pierścień zostaje pełny, a czas ponad cel rysuje się na nim jako drugi obieg w kolorze zielonym; po dwukrotności celu cały pierścień jest zielony. 
 
@@ -153,7 +154,7 @@ Błędy i pomysły zgłaszaj w zakładce **Issues** tego repozytorium. Przy bł�
 
 Pełna instrukcja krok po kroku jest w pliku `INSTALACJA.md` (to samo w PDF: `docs/Brrn_instalacja_PL.pdf`). W skrócie: Java, Visual Studio Code, Connect IQ SDK Manager, rozszerzenie Monkey C, klucz dewelopera, polecenie „Monkey C: Build for Device”, skopiowanie `Brrn.prg` do `GARMIN/APPS` na zegarku.
 
-W `manifest.xml` są 84 zegarki. 80 z nich ma pięć przycisków: fēnix 5 Plus–9 Pro Solar, MARQ Gen 1–3, epix 2 / epix 2 Pro, Enduro 1–4, Descent Mk2/Mk3/G2, D2 Mach 1/Mach 2/Mach 2 Pro, Approach S70/S72 i Forerunner od 70 do 970. Przez wspólny sprzęt obejmuje to także tactix 7/8, quatix 6/7/8, Enduro 2 i D2 Mach 1 Pro. Pozostałe cztery to dotykowe vívoactive 4, 4S, 5 i 6. Pełna lista i opis w `INSTALACJA.md`.
+W `manifest.xml` są 103 zegarki. 83 z nich mają pięć przycisków: fēnix 5 Plus–9 Pro Solar, MARQ Gen 1–3, epix 2 / epix 2 Pro, Enduro 1–4, Descent Mk2/Mk3/G2, D2 Mach 1/Mach 2/Mach 2 Pro, Approach S70/S72, Forerunner od 70 do 970, Instinct 3 AMOLED i Instinct Crossover AMOLED. Przez wspólny sprzęt obejmuje to także tactix 7/8, quatix 6/7/8, Enduro 2 i D2 Mach 1 Pro. Pozostałe 20 to zegarki dotykowe: vívoactive 4, 4S, 5 i 6, Venu (także Mercedes-Benz), Venu 2, 2S i 2 Plus, Venu 3 i 3S, Venu 4, D2 Air i D2 Air X10, Legacy (Darth Vader, First Avenger, Captain Marvel, Rey) oraz Approach S50. Pełna lista i opis w `INSTALACJA.md`.
 
 ## Struktura projektu
 
@@ -177,7 +178,7 @@ resources/                   zasoby domyślne (angielski)
   fonts/                     czcionki i ikony faz aplikacji (260 px)
 resources-pol/strings/       polskie tłumaczenie
 resources-round-*/           ikona i czcionki dla pozostałych rozmiarów ekranu (218, 240, 280, 360, 390, 416, 454, 466 px)
-resources-<zegarek>/         ikona w rozmiarze wymaganym przez dany model; dla vívoactive przełącznik dotyku
+resources-<zegarek>/         ikona w rozmiarze wymaganym przez dany model; dla zegarków dotykowych przełącznik dotyku
 licenses/                    licencje krojów Outfit i DM Mono
 source/
   BrrnApp.mc                 start aplikacji, ekran powitalny

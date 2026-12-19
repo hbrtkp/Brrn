@@ -21,12 +21,13 @@ class ListMenuView extends Ui.View {
     var title;
     var items;          // list of [label, value text or null, id, icon symbol or absent]
     var focus = 0;
-    var fixedFont = null;   // when set, every entry uses this font (settings)
+    var font;           // font of the chosen entry: large in the main menu, smaller for the long setting names
 
-    function initialize(aTitle, aItems) {
+    function initialize(aTitle, aItems, aFont) {
         View.initialize();
         title = aTitle;
         items = aItems;
+        font = aFont;
     }
 
     function move(dir) {
@@ -48,9 +49,6 @@ class ListMenuView extends Ui.View {
         } else if (icon == :icoStats) {
             // three bars
             var u = w / 90;
-            if (u < 2) {
-                u = 2;
-            }
             dc.setColor(Util.iceColor(), Gfx.COLOR_TRANSPARENT);
             dc.fillRectangle(x - 3 * u, y + u, 2 * u, 2 * u);
             dc.setColor(Util.overColor(), Gfx.COLOR_TRANSPARENT);
@@ -75,17 +73,6 @@ class ListMenuView extends Ui.View {
         }
     }
 
-    // Largest of the text fonts in which the label fits the given width.
-    function fitFont(dc, text, maxW) {
-        if (dc.getTextWidthInPixels(text, Util.font(F_MED)) <= maxW) {
-            return Util.font(F_MED);
-        }
-        if (dc.getTextWidthInPixels(text, Util.font(F_TINY)) <= maxW) {
-            return Util.font(F_TINY);
-        }
-        return Util.font(F_XT);
-    }
-
     function onUpdate(dc) {
         var w = dc.getWidth();
         var h = dc.getHeight();
@@ -100,14 +87,8 @@ class ListMenuView extends Ui.View {
 
         var n = items.size();
         // the entries before and after the chosen one, smaller and grey
-        if (n > 1) {
-            var prev = items[(focus - 1 + n) % n];
-            Util.drawFit(dc, 0.31, Util.font(F_ROW), prev[0], Gfx.COLOR_LT_GRAY, EDGE);
-        }
-        if (n > 2) {
-            var next = items[(focus + 1) % n];
-            Util.drawFit(dc, 0.73, Util.font(F_ROW), next[0], Gfx.COLOR_LT_GRAY, EDGE);
-        }
+        Util.drawFit(dc, 0.31, Util.font(F_ROW), items[(focus - 1 + n) % n][0], Gfx.COLOR_LT_GRAY, EDGE);
+        Util.drawFit(dc, 0.73, Util.font(F_ROW), items[(focus + 1) % n][0], Gfx.COLOR_LT_GRAY, EDGE);
 
         // the chosen entry: white and larger, with small arrows at the sides;
         // a small icon may sit before the name (main menu)
@@ -117,10 +98,8 @@ class ListMenuView extends Ui.View {
         dc.setColor(Gfx.COLOR_DK_GRAY, Gfx.COLOR_TRANSPARENT);
         dc.drawText(ax, midY, Util.font(F_MED), "‹", C);
         dc.drawText(w - ax, midY, Util.font(F_MED), "›", C);
-        var maxW = w - 2 * ax - w / 8;
         var icon = (cur.size() > 3) ? cur[3] : null;
         var iconW = (icon == null) ? 0 : (w / 11);
-        var font = (fixedFont != null) ? fixedFont : fitFont(dc, cur[0], maxW - iconW);
         var tw = dc.getTextWidthInPixels(cur[0], font);
         var x0 = cx - (tw + iconW) / 2;
         var textY = (cur[1] == null) ? midY : (h * 0.475).toNumber();
@@ -177,10 +156,9 @@ class ListMenuDelegate extends ButtonsDelegate {
 
 class MenuActions {
 
-    var defs = null;
-
-    function initialize() {
-    }
+    var defs = null;        // the settings, while their menu is open
+    var editId = null;      // the setting being edited and the menu it belongs to
+    var editView = null;
 
     function openMain() {
         var items = [
@@ -190,7 +168,7 @@ class MenuActions {
             [Util.str(Rez.Strings.MenuStats), null, :stats, :icoStats],
             [Util.str(Rez.Strings.MenuSettings), null, :settings, :icoSettings]
         ];
-        var v = new ListMenuView(Util.str(Rez.Strings.AppName), items);
+        var v = new ListMenuView(Util.str(Rez.Strings.AppName), items, Util.font(F_MED));
         Ui.pushView(v, new ListMenuDelegate(v, method(:onMain)), Ui.SLIDE_LEFT);
     }
 
@@ -215,65 +193,56 @@ class MenuActions {
         for (var i = 0; i < defs.size(); i += 1) {
             items.add([Util.str(defs[i][1]), settingText(defs[i]), i]);
         }
-        var v = new ListMenuView(Util.str(Rez.Strings.MenuSettings), items);
-        v.fixedFont = Util.font(F_TINY);    // the same size for every setting, long names included
+        // the same smaller font for every setting, so the long names fit
+        var v = new ListMenuView(Util.str(Rez.Strings.MenuSettings), items, Util.font(F_TINY));
         Ui.pushView(v, new ListMenuDelegate(v, method(:onSetting)), Ui.SLIDE_LEFT);
     }
 
-    var editId = null;
-    var editView = null;
+    // Goals and time alarms are stored in seconds and edited in whole minutes.
+    function inMinutes(key) {
+        return key.equals("coldTarget") || key.equals("saunaTarget") || key.equals("coldLimit") || key.equals("saunaLimit");
+    }
 
-    // START on a setting opens its own screen: a number (goals in minutes,
-    // rounds) or a list of values (everything else). START there saves,
+    // START on a setting opens its own screen: a number (minutes, rounds,
+    // heart rate) or a list of values (everything else). START there saves,
     // BACK leaves the old value.
     function onSetting(id, view) {
         var def = defs[id];
         var key = def[0];
-        var fmt = def[3];
+        var title = Util.str(def[1]);
         var cur = Cfg.get(key, def[4]);
+        var off = Util.str(Rez.Strings.Off);
         editId = id;
         editView = view;
-        var color = Gfx.COLOR_WHITE;
-        if (key.equals("coldTarget")) {
-            color = Util.iceColor();
-        } else if (key.equals("saunaTarget")) {
-            color = Util.heatColor();
-        }
         var p;
-        if (key.equals("coldTarget") || key.equals("saunaTarget")) {
-            // goal in minutes, 1-minute steps, wraps around; 0 = no goal
-            p = new NumPickerView(Util.str(def[1]), color, cur / 60, 0, key.equals("coldTarget") ? 60 : 180, 1, Util.str(Rez.Strings.UMin), null);
-            p.wrap = true;
-            p.zeroLabel = Util.str(Rez.Strings.Off);
+        if (inMinutes(key)) {
+            // 1-minute steps, wraps around; 0 = no goal / no alarm
+            var cold = key.equals("coldTarget") || key.equals("coldLimit");
+            p = new NumPickerView(title, cold ? Util.iceColor() : Util.heatColor(), cur / 60, 0, cold ? 60 : 180, 1, Util.str(Rez.Strings.UMin), null);
+            p.zeroLabel = off;
         } else if (key.equals("rounds")) {
             // 0 = no limit: phases alternate until the session is ended with BACK
-            p = new NumPickerView(Util.str(def[1]), color, cur, 0, 20, 1, "", null);
-            p.wrap = true;
+            p = new NumPickerView(title, Gfx.COLOR_WHITE, cur, 0, 20, 1, "", null);
             p.zeroLabel = Util.str(Rez.Strings.NoLimit);
-        } else if (key.equals("coldLimit") || key.equals("saunaLimit")) {
-            // alarm after so many minutes, 1-minute steps; 0 = off
-            p = new NumPickerView(Util.str(def[1]), key.equals("coldLimit") ? Util.iceColor() : Util.heatColor(), cur / 60, 0, key.equals("coldLimit") ? 60 : 180, 1, Util.str(Rez.Strings.UMin), null);
-            p.wrap = true;
-            p.zeroLabel = Util.str(Rez.Strings.Off);
         } else if (key.equals("hrLimit")) {
             // alarm above this heart rate, 5-bpm steps; 0 = off
-            p = new NumPickerView(Util.str(def[1]), Util.heatColor(), cur, 0, 220, 5, "bpm", null);
-            p.wrap = true;
-            p.zeroLabel = Util.str(Rez.Strings.Off);
+            p = new NumPickerView(title, Util.heatColor(), cur, 0, 220, 5, "bpm", null);
+            p.zeroLabel = off;
         } else {
             // a list of the allowed values, shown as words
             var opts = def[2];
             var labels = new [opts.size()];
             var idx = 0;
             for (var i = 0; i < opts.size(); i += 1) {
-                labels[i] = valueText(opts[i], fmt);
+                labels[i] = valueText(opts[i], def[3]);
                 if (opts[i] == cur) {
                     idx = i;
                 }
             }
-            p = new NumPickerView(Util.str(def[1]), color, idx, 0, opts.size() - 1, 1, "", labels);
+            p = new NumPickerView(title, Gfx.COLOR_WHITE, idx, 0, opts.size() - 1, 1, "", labels);
             p.textOnly = true;
         }
+        p.wrap = true;          // numbers wrap around at the ends (a list always does)
         p.canSkip = false;
         Ui.pushView(p, new NumPickerDelegate(p, method(:onValueEntered), null), Ui.SLIDE_LEFT);
     }
@@ -281,10 +250,10 @@ class MenuActions {
     function onValueEntered(value) {
         var def = defs[editId];
         var key = def[0];
-        if (key.equals("coldTarget") || key.equals("saunaTarget") || key.equals("coldLimit") || key.equals("saunaLimit")) {
+        if (inMinutes(key)) {
             Cfg.put(key, value * 60, false);
-        } else if (key.equals("rounds") || key.equals("hrLimit")) {
-            Cfg.put(key, value, false);
+        } else if (def[2] == null) {
+            Cfg.put(key, value, false);         // rounds, heart-rate alarm: the number itself
         } else {
             Cfg.put(key, def[2][value], def[3] == FMT_BOOL || def[3] == FMT_SAVE || def[3] == FMT_FIRST);
         }
@@ -295,7 +264,7 @@ class MenuActions {
 }
 
 // ---------------------------------------------------------------------------
-// Water type (asked before a cold plunge)
+// Water type (asked before a cold plunge) and sauna type (before a sauna)
 // ---------------------------------------------------------------------------
 
 function waterTypeNames() {
@@ -309,10 +278,6 @@ function waterTypeNames() {
         Util.str(Rez.Strings.WT6)
     ];
 }
-
-// ---------------------------------------------------------------------------
-// Settings: values and how they are shown
-// ---------------------------------------------------------------------------
 
 // Sauna types in the order chosen for the list; the first one is the default.
 function saunaTypeNames() {
@@ -330,6 +295,10 @@ function saunaTypeNames() {
         Util.str(Rez.Strings.ST10)
     ];
 }
+
+// ---------------------------------------------------------------------------
+// Settings: values and how they are shown
+// ---------------------------------------------------------------------------
 
 const FMT_TIME = 0;     // 180 -> "3:00", 0 -> "Off"
 const FMT_COUNT = 1;    // 3 -> "3"
@@ -386,4 +355,3 @@ function valueText(v, fmt) {
     }
     return Util.fmtTime(v);
 }
-

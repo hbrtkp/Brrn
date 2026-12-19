@@ -1,6 +1,6 @@
 # Brrn · build and install
 
-How to turn the project files into an app and put it on a Garmin Forerunner watch · 1.3.0
+How to turn the project files into an app and put it on a Garmin Forerunner watch · 1.4.0
 
 **Before you start**
 
@@ -26,12 +26,13 @@ How to turn the project files into an app and put it on a Garmin Forerunner watc
 - On the “SDK” tab download the newest version (first in the list) and wait. Then make it the current one (“Set as current SDK”) if asked.
 - On the “Devices” tab download the devices listed below. Exporting the .iq file needs all of them; building a file for your own watch needs only your model.
 
-**Models named in the project (84 devices)**
+**Models named in the project (103 devices)**
 
 - fēnix 9 Pro Solar 47/51 mm, 9 Pro 43/47/51 mm, 9 43/47 mm, 8 Pro, 8, 8 Solar, E, 7X/7/7S and the Pro versions, 6X Pro, 6/6 Pro, 6S/6S Pro, 5X Plus, 5 Plus, 5S Plus (through shared hardware also tactix 7/8, quatix 6/7/8, Enduro 2).
 - MARQ Gen 3, MARQ Gen 2 and Aviator Gen 2, MARQ Gen 1 (8 editions); epix 2 and epix 2 Pro 42/47/51 mm (also quatix 7 Sapphire/Pro, tactix 7 AMOLED, D2 Mach 1 Pro); Enduro, Enduro 3, Enduro 4; Descent Mk3 43/51 mm, G2, Mk2, Mk2S; D2 Mach 2 Pro, Mach 2, Mach 1; Approach S72 43/47 mm, S70 42/47 mm.
 - Forerunner 970, 965, 955, 945, 945 LTE, 745, 570 42/47 mm, 265, 265s, 255 (4 variants), 245 (and Music), 170 (and Music), 165 (and Music), 70.
-- vívoactive 6, 5, 4, 4S: touch watches with two buttons (START and BACK). Swiping down and up replaces UP and DOWN on them; on all other watches touch is switched off.
+- Instinct 3 AMOLED 50/45 mm, Instinct Crossover AMOLED.
+- Touch watches: vívoactive 6, 5, 4, 4S; Venu 4 45/41 mm, 3, 3S, 2 Plus, 2, 2S, Venu, Venu Mercedes-Benz; D2 Air, D2 Air X10 (and X15); Legacy Darth Vader, First Avenger, Captain Marvel, Rey; Approach S50. START and BACK are on the buttons, and swiping down and up replaces UP and DOWN. On all other watches touch is switched off.
 - The compiler needs each of them downloaded in the SDK Manager (Devices tab). If it reports an unknown device, download it or delete its line from manifest.xml – the models are grouped and labelled there.
 
 ### 4. Add the Monkey C extension to VS Code

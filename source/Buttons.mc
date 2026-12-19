@@ -12,7 +12,9 @@ using Toybox.System as Sys;
 // 1. Taps, swipes up / down / left and long touches arrive in onTap(),
 //    onSwipe() and onHold() of an InputDelegate and are swallowed there.
 //    (A BehaviorDelegate would receive a tap as onSelect() - the same call
-//    as the START button - which is why it is not used.)
+//    as the START button - which is why it is not used.) The only exception:
+//    on watches that have no UP / DOWN buttons a swipe up or down takes
+//    their place (see gTouchUi below).
 //
 // 2. A swipe to the RIGHT is different: watches such as the Forerunner 955
 //    turn it into a BACK key event before the app sees it, by design
@@ -53,14 +55,13 @@ const BACK_HOLD_MS = 1500;      // BACK held this long = "hold" (discard the pha
 var gTouchUi = false;
 
 function initTouchUi() {
-    var on = false;
+    gTouchUi = false;
     try {
         var v = Ui.loadResource(Rez.JsonData.TouchUi);
-        on = (v != null && v.toString().equals("1"));
+        gTouchUi = (v != null && v.toString().equals("1"));
     } catch (e) {
-        on = false;
+        // the resource could not be read: touch control stays off
     }
-    gTouchUi = on;
 }
 
 var gKeyMode = KEYS_UNKNOWN;
@@ -137,6 +138,14 @@ class ButtonsDelegate extends Ui.InputDelegate {
             diagLog("up BACK " + held + "ms");
             if (gEscOnRelease) {
                 gEscOnRelease = false;
+                return backPressed(held);
+            }
+            if (held >= BACK_HOLD_MS) {
+                // A long hold is acted on here, at the release: some watches turn a
+                // long press into another key (menu, watch face) and never send the
+                // BACK key event for it. A swipe cannot get here - it "holds" for 2 ms.
+                // If the BACK key event does follow, escKey() finds no press waiting
+                // for it and ignores it, so the hold acts once.
                 return backPressed(held);
             }
             gEscHeldMs = held;          // the key event follows

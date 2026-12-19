@@ -1,6 +1,6 @@
 # Brrn · budowanie i instalacja
 
-Jak z plików projektu zrobić aplikację i wgrać ją na zegarek Garmin Forerunner · 1.3.0
+Jak z plików projektu zrobić aplikację i wgrać ją na zegarek Garmin Forerunner · 1.4.0
 
 **Zanim zaczniesz**
 
@@ -26,12 +26,13 @@ Jak z plików projektu zrobić aplikację i wgrać ją na zegarek Garmin Forerun
 - W zakładce „SDK” kliknij pobieranie przy najnowszej wersji (pierwsza na liście) i poczekaj. Potem ustaw ją jako bieżącą („Set as current SDK”), jeśli program o to zapyta.
 - W zakładce „Devices” pobierz urządzenia z listy niżej. Do eksportu pliku .iq potrzebne są wszystkie; do zbudowania pliku na własny zegarek wystarczy Twój model.
 
-**Modele wpisane w projekcie (84 urządzenia)**
+**Modele wpisane w projekcie (103 urządzenia)**
 
 - fēnix 9 Pro Solar 47/51 mm, 9 Pro 43/47/51 mm, 9 43/47 mm, 8 Pro, 8, 8 Solar, E, 7X/7/7S i wersje Pro, 6X Pro, 6/6 Pro, 6S/6S Pro, 5X Plus, 5 Plus, 5S Plus (przez wspólny sprzęt także tactix 7/8, quatix 6/7/8, Enduro 2).
 - MARQ Gen 3, MARQ Gen 2 i Aviator Gen 2, MARQ Gen 1 (8 wersji); epix 2 i epix 2 Pro 42/47/51 mm (także quatix 7 Sapphire/Pro, tactix 7 AMOLED, D2 Mach 1 Pro); Enduro, Enduro 3, Enduro 4; Descent Mk3 43/51 mm, G2, Mk2, Mk2S; D2 Mach 2 Pro, Mach 2, Mach 1; Approach S72 43/47 mm, S70 42/47 mm.
 - Forerunner 970, 965, 955, 945, 945 LTE, 745, 570 42/47 mm, 265, 265s, 255 (4 warianty), 245 (i Music), 170 (i Music), 165 (i Music), 70.
-- vívoactive 6, 5, 4, 4S: zegarki dotykowe z dwoma przyciskami (START i BACK). Zamiast UP i DOWN działa na nich przesunięcie palca w dół i w górę; na pozostałych zegarkach dotyk jest wyłączony.
+- Instinct 3 AMOLED 50/45 mm, Instinct Crossover AMOLED.
+- Zegarki dotykowe: vívoactive 6, 5, 4, 4S; Venu 4 45/41 mm, 3, 3S, 2 Plus, 2, 2S, Venu, Venu Mercedes-Benz; D2 Air, D2 Air X10 (i X15); Legacy Darth Vader, First Avenger, Captain Marvel, Rey; Approach S50. START i BACK są na przyciskach, a zamiast UP i DOWN działa przesunięcie palca w dół i w górę. Na pozostałych zegarkach dotyk jest wyłączony.
 - Kompilator potrzebuje każdego z nich pobranego w SDK Managerze (zakładka Devices). Jeśli zgłosi nieznane urządzenie, pobierz je albo usuń jego linię z manifest.xml – modele są tam pogrupowane i opisane.
 
 ### 4. Dodaj wtyczkę Monkey C do VS Code

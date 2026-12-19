@@ -4,6 +4,26 @@ Każda paczka Brrn.zip zawiera ten plik. Wpisy od najnowszego. Wersja angielska:
 
 Numer wersji: X.Y.Z – druga liczba (Y) rośnie przy nowych funkcjach, trzecia (Z) przy poprawkach i hotfixach; pierwsza (X) przy przełomowych zmianach.
 
+## 1.4.0 – 17.12.2026
+
+Nowości
+- 19 nowych zegarków, razem 103 zegarki.
+- Z pięcioma przyciskami: Instinct 3 AMOLED 45 mm i 50 mm oraz Instinct Crossover AMOLED. Działają jak pozostałe zegarki z przyciskami, dotyk jest wyłączony.
+- Dotykowe, z obsługą jak na vívoactive (START i BACK przyciskami, przewijanie przesunięciem palca w dół i w górę): Venu, Venu Mercedes-Benz, Venu 2, 2S i 2 Plus, Venu 3 i 3S, Venu 4 41 mm i 45 mm (także D2 Air X15), D2 Air, D2 Air X10, Legacy Darth Vader, First Avenger, Captain Marvel i Rey oraz Approach S50.
+
+Poprawki
+- Alarm limitu (czasu albo tętna) znów da się wyciszyć: pierwsze naciśnięcie BACK w trakcie alarmu wycisza go do końca fazy. Czerwony pierścień zostaje, a kolejne naciśnięcia BACK działają jak zwykle. To ustalenie z pierwszych wersji aplikacji, którego w kodzie brakowało.
+- Przytrzymanie BACK przez 1,5 s (odrzucenie fazy) jest rozpoznawane w chwili puszczenia przycisku. Działa także na zegarkach, które po długim przytrzymaniu nie wysyłają aplikacji klawisza BACK, co jest możliwe na zegarkach dotykowych, gdzie przesunięcie palca fazy nie odrzuca.
+- Sesja, w której każda faza została odrzucona, kończy się powrotem do menu. Wcześniej pojawiało się puste podsumowanie, a przy zapisie jako jedna aktywność można było zapisać aktywność bez żadnej fazy.
+- GPS wyłącza się od razu po ostatniej fazie. Przy bardzo krótkim morsowaniu szukał dotąd pozycji jeszcze na ekranie samopoczucia i podsumowania.
+- Gdy zegarek odmówi zapisania aktywności, nagranie jest zamykane, więc następna faza nagrywa się normalnie.
+- Pasek faz na ekranie sesji mieści się na swoim miejscu także przy 13–20 rundach. Na ekranach 218–280 px rozszerzał się wtedy poza swoje miejsce i nachodził na pierścień postępu.
+- Gdy zegarek sam zamknie aplikację w trakcie sesji zapisywanej jako jedna aktywność, aktywność dostaje liczbę rund oraz czasy w wodzie i saunie. Jeśli wszystkie fazy były odrzucone, nie zapisuje się pusta aktywność. Samopoczucie podane przed zamknięciem na ekranie podsumowania trafia do aktywności.
+
+Zmiany
+- Ikona startowa w rozmiarach wymaganych przez nowe zegarki: Instinct Crossover AMOLED (38 px), Approach S50 (56 px), Venu, Venu Mercedes-Benz, D2 Air i Instinct 3 AMOLED 45 mm (60 px), Venu 2S (61 px), Venu 2, Venu 2 Plus, Venu 3, Venu 3S i D2 Air X10 (70 px).
+- Porządki w kodzie: usunięty kod, który nie mógł się wykonać albo niczego nie zmieniał (kod źródłowy krótszy o 183 wiersze). Działanie i wygląd aplikacji bez zmian: wszystkie ekrany rysują się identycznie jak przed porządkami.
+
 ## 1.3.0 – 10.12.2026
 
 Nowości
