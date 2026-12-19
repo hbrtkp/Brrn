@@ -1,0 +1,4 @@
+<resources>
+    <!-- This watch has no UP / DOWN buttons: swiping up / down replaces them. -->
+    <jsonData id="TouchUi">1</jsonData>
+</resources>
