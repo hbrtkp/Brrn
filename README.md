@@ -1,4 +1,4 @@
-# Brrn 1.4.0
+# Brrn 1.6.2
 
 **English** · [Polski](README.pl.md)
 
@@ -10,7 +10,7 @@ A Connect IQ app for cold plunges, the sauna and sessions (sauna and cold water 
 
 ## Install
 
-The app is free and collects no data. Get it from the **[Connect IQ Store](https://apps.garmin.com/apps/509bdea7-eaee-40ac-9df0-c5d15f6ef865)**: open the link on a phone with the Garmin Connect IQ app, or search for “Brrn” in the store. The app's fields in Garmin Connect and the settings on the phone work only when the app is installed from the store.
+The app is free. It sends no data to the author or to the internet. The “communications” permission is used only to hand a session summary to a companion app on your own phone. Get it from the **[Connect IQ Store](https://apps.garmin.com/apps/509bdea7-eaee-40ac-9df0-c5d15f6ef865)**: open the link on a phone with the Garmin Connect IQ app, or search for “Brrn” in the store. The app's fields in Garmin Connect and the settings on the phone work only when the app is installed from the store.
 
 To build the app yourself from the files in this repository, see `INSTALL.md`.
 
@@ -55,14 +55,16 @@ Before a session the app asks for the water temperature, the water type (a list 
 
 | Button | What it does |
 |---|---|
-| START | next step: I'm in / I'm out |
+| START | next step: I'm in / I'm out. For the first 2 seconds of a phase START does nothing, so that a second press of the same finger cannot end it at 0:00 |
 | UP / DOWN | cycle through four data screens: main → Time (clock, times, heart rate) → Session (progress) → Body (heart rate, variability, breathing, stress, Body Battery) |
 | BACK in the questions before a session | skip the question (back to the menu: BACK on the “ready” screen) |
 | BACK during a limit alarm | silences the alarm until the end of the phase (the red ring stays); further presses work as usual |
 | BACK twice (within 3 s) | end the whole session (the first press shows a red warning) |
 | BACK held for 1.5 s (or UP while the red warning is shown) | discard the current phase: it goes neither to Garmin Connect nor to the stats; in a session the same phase starts again, in a plunge or a sauna you return to the menu |
+| START on the summary | saves the activity and returns to the menu. If the watch refuses to save, the summary stays with a red “Not saved: 1” and the alarm vibration; the next START or BACK returns to the menu |
+| BACK twice on the summary (within 3 s) | discards the recording (the first press shows a red “BACK: discard!”) |
 | touch | switched off on purpose on five-button watches – wet fingers and water drops; this includes the swipe to the right that the watch turns into BACK. On touch watches only swipes up and down work (see below) |
-| UP on the first screen | button test: shows what the watch sends for buttons and touch, and at the bottom whether touch control is on in this version (“touch off” on a five-button watch); START leaves it |
+| UP on the first screen | button test: shows what the watch sends for buttons and touch, and at the bottom whether touch control is on in this version (“touch off” on a five-button watch); it opens with three lines about handing sessions to a companion app on the phone (how many wait, the last transmission, the last answer); START leaves it |
 
 ### Touch watches (vívoactive, Venu, D2 Air, Legacy, Approach S50)
 
@@ -95,9 +97,11 @@ Garmin has no “sauna” or “cold plunge” activity type, and Connect IQ app
 - **separate activities (default)** – every phase is its own activity. One round = exactly two activities (Sauna + Cold plunge). Three rounds = six activities.
 - **one activity** – the whole session is one “Sauna” activity with a lap per phase (the phase name is in the lap data) and the fields: number of rounds, total time in water, total time in the sauna.
 
+**Temperature in the name** (Settings → “Temp. in name”, off by default): the activity is then named “Cold plunge 5°C” or “Sauna 95°C”, in the units of the watch. When the temperature question was skipped, the name stays without a temperature. A session saved as one activity carries only the sauna temperature (“Sauna 95°C”). The name is fixed when the recording starts, so with the question before every sauna it is the temperature of the first sauna, and when a session starts with the cold plunge and the sauna temperature is not known yet, the name stays “Sauna”. The temperatures are always in the activity fields as well.
+
 ### Settings
 
-Main menu → Settings. START opens the chosen setting on its own screen: UP/DOWN changes the value (time goals and alarms in steps of 1 minute, 0 = off; the heart-rate alarm in steps of 5 beats; a list of values for the others), START saves and BACK returns without a change.
+Main menu → Settings. START opens the chosen setting on its own screen: UP/DOWN changes the value (time goals and alarms in steps of 1 minute, 0 = off; the heart-rate alarm: off or 90–220 in steps of 5 beats; a list of values for the others), START saves and BACK returns without a change.
 
 | Setting | Default |
 |---|---|
@@ -106,6 +110,7 @@ Main menu → Settings. START opens the chosen setting on its own screen: UP/DOW
 | Session rounds (0 = no limit) | 3 |
 | Session starts with (sauna / cold plunge) | sauna |
 | Session saving (separate activities / one activity) | separate activities |
+| Temp. in name (the activity is named e.g. “Sauna 95°C”, “Cold plunge 5°C”) | Off |
 | Interval vibration (30 s, 1, 2, 5, 10, 15, 20, 30 min) | Off |
 | Plunge alarm | Off |
 | Sauna alarm | Off |
@@ -113,16 +118,19 @@ Main menu → Settings. START opens the chosen setting on its own screen: UP/DOW
 | Breathing guide (4 s in / 6 s out after entering the water) | Off |
 | GPS point (position of the plunge spot) | On |
 | Temp. per sauna (in a session, asked before every sauna; BACK = that sauna has no temperature) | Off |
+| Large text (all text about one fifth larger) | Off |
 
 The same settings can be given any value from the phone (Garmin Connect / Connect IQ), but **only when the app is installed from the Connect IQ Store** – Garmin does not offer phone settings for apps copied over a cable.
 
 ### Stats
 
-Main menu → Stats: entries into the water and into the sauna (a session counts as one entry of each kind), time in the water and in the sauna, the plunge record and the sauna record. UP/DOWN switches between the seasons kept in the history. A season runs from 1 July to 30 June.
+Main menu → Stats: entries into the water and into the sauna (a session counts as one entry of each kind), time in the water and in the sauna, the plunge record and the sauna record. Times of 100 minutes and more are given in hours and minutes (“120:00 h”). UP/DOWN switches between the seasons kept in the history. A season runs from 1 July to 30 June.
 
 ### Typeface
 
-The app draws with its own typefaces: Outfit for names, numbers and tables and DM Mono (12 px) for small print (both under the SIL OFL, licence texts in `licenses/`), included as bitmap fonts in the `resources*/fonts` folders – a separate set for every screen size. The main menu and the settings are the app's own screens, drawn in the same typeface. To go back to the system fonts set `USE_CUSTOM_FONTS = false` in `source/Util.mc`. The bitmap fonts are made from the TTF files by the author's script, which is not part of the repository.
+The app draws with its own typefaces: Outfit for names, numbers and tables and DM Mono (12 px) for small print (both under the SIL OFL, licence texts in `licenses/`), included as bitmap fonts in the `resources*/fonts` folders – a separate set for every screen size. The main menu and the settings are the app's own screens, drawn in the same typeface. The bitmap fonts are made from the TTF files by the author's script, which is not part of the repository.
+
+**Large text** (Settings → “Large text”, off by default): text then uses a separate, larger set of fonts – on a 260 px screen hints and titles 15 instead of 12 px, table rows 16 instead of 13 px, names and values 22, 25 and 30 instead of 19, 21 and 26 px. The digits of the timer, the clock and the questions are the same in both sizes. The screens are laid out to fit the larger type (among others a two-line warning after BACK, four rows on the TIME page, a summary without a ring during the countdown). Only one set is in the watch's memory at a time. The button test stays in the normal size.
 
 ### Heart data
 
@@ -131,8 +139,9 @@ The app draws with its own typefaces: Outfit for names, numbers and tables and D
 - **Settle time** – how many seconds after entering the water the heart rate dropped 10 beats below its peak of the first 90 seconds (the reaction to cold).
 - **Heart-rate chart** – under the goal on the phase screen: a line shows the heart rate from the first START until now, the white dot is the present. The height and colour of the line follow the heart rate; the colours are five steps counted from the maximum heart rate in your Garmin profile (blue below 50%, green, yellow, orange, red above 80%). The line grows from the left, and when the field is full the points are merged in pairs.
 - **HRV (ms)** – RMSSD of the last 30–40 beats: the higher, the calmer the heart. It is shown on the TIME and BODY pages, and in Garmin Connect as a chart and an average. The data comes from beat-to-beat intervals: reliable with a chest strap, while the wrist sensor may not deliver them.
-- **Breathing and stress** – values computed by the watch (breaths per minute, stress 0–100). They are on the fourth data screen, and in Garmin Connect as charts. The watch may not provide them during an activity; the screen then shows “--” and nothing goes to the file.
-- **Data sources** – the app reads stress and breathing from the watch's activity monitor and, when they are missing there, from the sensor history. Body Battery comes from the sensor history, so it can be a few minutes old.
+- **Breathing and stress** – breaths per minute and stress 0–100. They are on the fourth data screen, and in Garmin Connect as charts. The watch may not provide them during an activity; the screen then shows “--” and nothing goes to the file.
+- **Estimated breathing** – Garmin watches work out the breathing rate during an activity from the wrist alone only in the Breathwork and Yoga profiles; everywhere else a chest strap is needed. When the watch gives no breathing rate, the app estimates it from the time between heart beats: the heart beats a little faster while breathing in and slower while breathing out, and the app counts these waves in the last 50 seconds. The estimate is marked with “~” (e.g. “~12/min”) and goes into the “Respiration” chart and the “Avg respiration” field. A value from the watch always comes first. The estimate appears after about 25–45 s of sitting still; when the signal is not clean (movement, cold hands, an irregular pulse), “--” stays. Range 5–40 breaths a minute. It is an estimate, not a measurement: a strong slow wave of the blood pressure (about 6 a minute) can be taken for slow breathing, and the accuracy on the wrist has not been compared with counted breaths.
+- **Data sources** – the app reads stress and breathing from the watch's activity monitor; when missing there, stress comes from the sensor history and breathing from the app's own estimate. Body Battery comes from the sensor history, so it can be a few minutes old.
 - **Weather** – for a plunge and a session the app saves the air temperature, the feels-like temperature, wind and humidity from the forecast in the watch (the data comes from the phone, so it can be out of date or missing). In Garmin Connect it is in the lap data.
 - **Phases in laps** – in the one-activity mode every lap carries the name of its phase (Sauna / Plunge).
 - **Body Battery** – the value before and after the session, in the summary (“62 → 57”) and in the activity fields.
@@ -186,11 +195,13 @@ source/
   Menus.mc                   main menu, water type, sauna types, settings
   Flow.mc                    order of the screens
   SessionModel.mc            session logic: phases, time, alarms, heart rate, GPS
+  Breath.mc                  breathing rate estimated from the time between heart beats
   SessionView.mc             session screen and buttons
   Recorder.mc                activity recording (FIT)
   Pickers.mc                 number picker (temperature, feeling)
   SummaryView.mc             summary
   Stats.mc                   stats of a season
+  Link.mc                    handing sessions to a companion app on the phone
   Config.mc, Util.mc         settings, helper functions
 ```
 

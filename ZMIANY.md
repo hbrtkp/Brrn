@@ -4,6 +4,56 @@ Każda paczka Brrn.zip zawiera ten plik. Wpisy od najnowszego. Wersja angielska:
 
 Numer wersji: X.Y.Z – druga liczba (Y) rośnie przy nowych funkcjach, trzecia (Z) przy poprawkach i hotfixach; pierwsza (X) przy przełomowych zmianach.
 
+## 1.6.2 – 24.12.2026
+
+Wersja poprawkowa po audycie wersji 1.6.0. Nowych funkcji nie ma.
+
+Poprawki
+- Nieudany zapis aktywności jest widoczny. Gdy zegarek odmówi zapisu, podsumowanie zostaje na ekranie z czerwonym „Nie zapisano: 1” i wibracją alarmu; kolejny START lub BACK wraca do menu. Wcześniej aplikacja wracała do menu bez słowa, a nagrania nie było. W sesji z osobnymi aktywnościami podsumowanie podaje, ile faz się nie zapisało.
+- START jest ignorowany przez pierwsze 2 sekundy fazy. Drugie naciśnięcie tym samym palcem (albo naciśnięcie zaraz po odpowiedzi na pytanie o typ sauny) kończyło fazę z czasem 0:00, a w sesji zapisywało pustą aktywność i zużywało rundę. BACK działa od pierwszej sekundy.
+- Fahrenheit: temperatura jest pokazywana tak, jak została wpisana. Wcześniej 26 z 59 wartości wody i 67 z 151 wartości sauny wracało zmienione o 1 °F (29 °F jako 28 °F), bo aplikacja przechowuje całe °C. Dotyczyło to ekranu fazy, podsumowania, nazwy aktywności („Temp. w nazwie”) i podpowiedzi przy następnym pytaniu. W pliku aktywności temperatura nadal jest w całych °C.
+- Statystyki i podsumowanie: czasy od 100 minut są w godzinach i minutach, „120:00 h” zamiast „7200:00”.
+- Podpowiedzi i opisy rysowane dotąd ciemnoszarym kolorem są jasnoszare: „BACK: pomiń” w pytaniach, „UP / DOWN: sezony” w statystykach, pozycja na liście („1 / 5”), „nie liczy się” na ekranie przejścia i numer wersji na ekranie startowym. Ciemnoszary na czarnym miał kontrast 2,8:1.
+- Podsumowanie: ostrzeżenie po pierwszym BACK brzmi „BACK: odrzuć!” (było „BACK ponownie!”, bez słowa o skutku) i jest widoczne 3 sekundy, tak samo jak ostrzeżenie w trakcie sesji (było 4).
+- Wibracja celu przychodzi także wtedy, gdy zegar zegarka spóźni się o więcej niż 5 sekund akurat nad sekundą celu. Nadal tylko raz w fazie.
+- Alarm tętna w saunie: wyłączony albo 90–220. Ustawienia w telefonie przyjmują dowolną liczbę; wartość poniżej 90 alarmowała bez przerwy, teraz jest traktowana jak „wyłączony” i tak pokazywana w menu. Na zegarku wybór przeskakuje z „Wył.” od razu na 90.
+- Wartości ustawione w telefonie, których lista na zegarku nie ma: „Wibracja co” i „Prowadzenie oddechu” otwierają się na najbliższej pozycji listy zamiast na „Wył.”, a cele i alarmy czasu na najbliższej pełnej minucie (90 s jako 2 min, 20 s jako 1 min, nie „Wył.”). BACK zostawia wartość z telefonu bez zmian.
+- Stres i Body Battery z historii zegarka: gdy najnowsza próbka jest pusta, aplikacja sięga po starszą (do pięciu wstecz).
+
+Zmiany
+- Numer wersji: kod tej wersji i wydanie w sklepie mają ten sam numer. Sprostowanie do wpisów niżej: wydania sklepowe oznaczone 1.5.0 i 1.6.0 zawierały przez pomyłkę kod wersji 1.4.0. Funkcje opisane pod 1.5.0 i 1.6.0 są w sklepie dostępne od wydania 1.6.1 z 23.12.2026, które zawierało kod 1.6.0 (na ekranie startowym „v1.6.0”).
+- INSTALACJA: lista kontrolna „przed wgraniem do sklepu” (jeden folder projektu, numer na ekranie startowym w symulatorze, numer w nazwie pliku eksportu).
+- Tytuł ustawienia alarmu tętna w telefonie podaje zakres (90–220).
+- Testy: nowy scenariusz dla wszystkich poprawek tej wersji; 42 nowe celowo zepsute wersje w teście mutacyjnym. Z pakowania usunięta kontrola nazw API, która od dawna nie działała (brak kodu wzorcowego) i której wynik był pomijany.
+
+Nie zmienione, choć wymienione w audycie: pozostałe uwagi dotyczące wyglądu i tekstów (kolor podpowiedzi START, wysokość tytułów, jednostki, drobne teksty) czekają na decyzję.
+
+## 1.6.0 – 23.12.2026
+
+Nowości
+- Ustawienie „Duży tekst” (domyślnie wyłączone, ostatnie na liście ustawień, także w ustawieniach w telefonie): wszystkie napisy na zegarku są większe o mniej więcej jedną piątą – podpowiedzi i tytuły 15 zamiast 12 px, wiersze tabel 16 zamiast 13 px, nazwy i wartości 22, 25 i 30 zamiast 19, 21 i 26 px (wielkości dla ekranu 260 px, na pozostałych proporcjonalnie). Duże cyfry stopera, zegara i pytań zostają bez zmian, bo już wypełniają ekran. Zmiana działa od razu, bez ponownego uruchamiania aplikacji.
+- Z dużym tekstem układ ekranów jest dopasowany: ostrzeżenie po pierwszym BACK w fazie zajmuje dwie linie w miejscu wykresu tętna, na ekranie przejścia nie ma słowa „następnie” (następna faza jest nazwana swoim kolorem), strona CZAS ma cztery wiersze (zmienność tętna zostaje na stronie CIAŁO), podsumowanie w czasie pomiaru „60 s po wyjściu” nie rysuje pierścienia, a pozostały czas pokazuje w wierszu „Tętno po 60 s”, wiersz temperatur w podsumowaniu sesji ma etykietę „Temp.”.
+- Oddech szacowany przez aplikację. Zegarki Garmin liczą oddech w trakcie aktywności z samego nadgarstka tylko we własnych profilach Breathwork i Joga, w pozostałych potrzebny jest pasek na klatkę piersiową; bez niego strona CIAŁO pokazywała „--”, a wykres „Oddech” w Garmin Connect był pusty. Teraz, gdy zegarek nie podaje oddechu, aplikacja szacuje go z odstępów między uderzeniami serca (serce bije odrobinę szybciej przy wdechu i wolniej przy wydechu). Szacunek ma na ekranie znak „~” (np. „~12/min”) i trafia do wykresu „Oddech” oraz pola „Średni oddech” aktywności. Wartość podana przez zegarek ma zawsze pierwszeństwo. Szacunek pojawia się po mniej więcej 25–45 s spokojnego siedzenia i znika, gdy sygnał nie jest czysty (ruch, zimne dłonie, nieregularne tętno) – wtedy zostaje „--”. To szacunek, a nie pomiar: zakres 5–40 oddechów na minutę; silna wolna fala ciśnienia krwi (około 6 na minutę) może zostać wzięta za wolny oddech.
+
+Zmiany
+- Test przycisków (UP na ekranie startowym) otwiera się z trzema liniami o przekazywaniu sesji aplikacji towarzyszącej na telefonie: ile sesji czeka na zegarku („waiting”), godzina i wynik ostatniej wysyłki („sent”) oraz godzina ostatniej odpowiedzi aplikacji z telefonu („phone app”). Stan dotyczy czasu od uruchomienia aplikacji.
+- Na prośbę aplikacji towarzyszącej zegarek odpowiada także wtedy, gdy żadna sesja nie czeka (pustą listą). Dzięki temu po stronie telefonu widać różnicę między „nic do przekazania” a „aplikacja na zegarku nie odpowiada”.
+- Podpowiedź na ekranie statystyk jest krótsza: „UP / DOWN: sezony” (na zegarkach dotykowych „przesuń: sezony”). Dłuższa niemal dotykała ostatniego wiersza na części ekranów.
+- Ekran „gotowy” sesji: cel, który jest wyłączony, pokazuje samą nazwę („Sauna”, „Mors”) zamiast „0:00”.
+- Ekran przejścia: linia „po wyjściu 0:59” jest o włos wyżej, dalej od słowa „następnie”.
+- Test przycisków (UP na ekranie startowym) zawsze używa zwykłego rozmiaru pisma.
+- README: opis dużego tekstu; usunięta nieaktualna wzmianka o przełączniku czcionek systemowych.
+- Testy: przegląd układu każdego ekranu przy skrajnych wartościach – 286 stanów ekranu na 72 konfiguracjach (9 rozmiarów ekranu, polski i angielski, oba rozmiary tekstu, zegarki dotykowe, °F), razem 20 592 ekrany; sprawdzane jest, czy tekst nie wychodzi poza ekran lub pierścień, nie nachodzi na inny tekst ani grafikę i nie zbliża się do sąsiedniego na mniej niż 1,5 px. Kontrola importów modułów w kodzie. Szacowanie oddechu sprawdzone na 260 zmyślonych seriach uderzeń serca (czyste, zaszumione, ze zgubionymi uderzeniami, bez fali oddechu). Test numeru wersji na ekranie startowym.
+
+## 1.5.0 – 20.12.2026
+
+Nowości
+- Ustawienie „Temp. w nazwie” (domyślnie wyłączone): aktywność w Garmin Connect nazywa się „Morsowanie 5°C” albo „Sauna 95°C”, w jednostkach zegarka. Bez wpisanej temperatury nazwa zostaje zwykła. Sesja zapisana jako jedna aktywność dostaje w nazwie temperaturę sauny („Sauna 95°C”). Temperatury nadal są też w polach aktywności.
+
+Zmiany
+- Nowe uprawnienie „komunikacja”. Służy tylko do przekazania podsumowania sesji aplikacji towarzyszącej na telefonie użytkownika. Nic nie jest wysyłane do autora ani do internetu.
+- README: opis temperatury w nazwie.
+
 ## 1.4.0 – 17.12.2026
 
 Nowości

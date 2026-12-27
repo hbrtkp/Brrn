@@ -1,4 +1,4 @@
-# Brrn 1.4.0
+# Brrn 1.6.2
 
 [English](README.md) · **Polski**
 
@@ -10,7 +10,7 @@ Aplikacja Connect IQ do morsowania, sauny i sesji (sauna i woda na zmianę) na z
 
 ## Instalacja
 
-Aplikacja jest darmowa i nie zbiera żadnych danych. Zainstaluj ją z **[Connect IQ Store](https://apps.garmin.com/pl-PL/apps/509bdea7-eaee-40ac-9df0-c5d15f6ef865)**: otwórz link w telefonie z aplikacją Garmin Connect IQ albo wyszukaj „Brrn” w sklepie. Pola aplikacji w Garmin Connect i ustawienia z telefonu działają tylko przy instalacji ze sklepu.
+Aplikacja jest darmowa. Nie wysyła żadnych danych autorowi ani do internetu. Uprawnienie „komunikacja” służy tylko do przekazania podsumowania sesji aplikacji towarzyszącej na Twoim telefonie. Zainstaluj ją z **[Connect IQ Store](https://apps.garmin.com/pl-PL/apps/509bdea7-eaee-40ac-9df0-c5d15f6ef865)**: otwórz link w telefonie z aplikacją Garmin Connect IQ albo wyszukaj „Brrn” w sklepie. Pola aplikacji w Garmin Connect i ustawienia z telefonu działają tylko przy instalacji ze sklepu.
 
 Jak zbudować aplikację samodzielnie z plików tego repozytorium, opisuje `INSTALACJA.md`.
 
@@ -55,14 +55,16 @@ Przed sesją aplikacja pyta o temperaturę wody, rodzaj akwenu (lista alfabetycz
 
 | Przycisk | Działanie |
 |---|---|
-| START | następny krok: wchodzę / wychodzę |
+| START | następny krok: wchodzę / wychodzę. Przez pierwsze 2 sekundy fazy START nic nie robi, żeby drugie naciśnięcie tym samym palcem nie zakończyło jej z czasem 0:00 |
 | UP / DOWN | przełączanie czterech ekranów danych: główny → Czas (godzina, czasy, tętno) → Sesja (przebieg) → Ciało (tętno, zmienność, oddech, stres, Body Battery) |
 | BACK w pytaniach przed sesją | pomiń pytanie (wyjście do menu: BACK na ekranie „Gotowy”) |
 | BACK w trakcie alarmu limitu | wycisza alarm do końca fazy (czerwony pierścień zostaje); kolejne naciśnięcia działają jak zwykle |
 | BACK dwa razy (w ciągu 3 s) | zakończ całą sesję (po pierwszym naciśnięciu pojawia się czerwone ostrzeżenie) |
 | BACK przytrzymany 1,5 s (lub UP przy czerwonym ostrzeżeniu) | odrzuć bieżącą fazę: nie trafia do Garmin Connect ani do statystyk; w sesji ta sama faza zaczyna się od nowa, w morsowaniu i saunie powrót do menu |
+| START w podsumowaniu | zapisuje aktywność i wraca do menu. Gdy zegarek odmówi zapisu, podsumowanie zostaje z czerwonym „Nie zapisano: 1” i wibracją alarmu; kolejny START lub BACK wraca do menu |
+| BACK dwa razy w podsumowaniu (w ciągu 3 s) | odrzuca nagranie (po pierwszym naciśnięciu czerwone „BACK: odrzuć!”) |
 | dotyk | na zegarkach z pięcioma przyciskami wyłączony celowo – mokre palce i krople wody; dotyczy to także przesunięcia w prawo, które zegarek zamienia na BACK. Na zegarkach dotykowych działa tylko przesunięcie w górę i w dół (opis niżej) |
-| UP na pierwszym ekranie | test przycisków: pokazuje, co zegarek wysyła aplikacji dla przycisków i dotyku, a na dole, czy dotyk jest w tej wersji włączony (na zegarku z pięcioma przyciskami „touch off”); START zamyka |
+| UP na pierwszym ekranie | test przycisków: pokazuje, co zegarek wysyła aplikacji dla przycisków i dotyku, a na dole, czy dotyk jest w tej wersji włączony (na zegarku z pięcioma przyciskami „touch off”); otwiera się z trzema liniami o przekazywaniu sesji aplikacji towarzyszącej na telefonie (ile czeka, ostatnia wysyłka, ostatnia odpowiedź); START zamyka |
 
 ### Zegarki dotykowe (vívoactive, Venu, D2 Air, Legacy, Approach S50)
 
@@ -95,9 +97,11 @@ Garmin nie ma typu aktywności „sauna" ani „morsowanie", a aplikacje Connect
 - **osobne aktywności (domyślnie)** – każda faza to osobna aktywność. Jedna runda = dokładnie dwie aktywności (Sauna + Morsowanie). Trzy rundy = sześć aktywności.
 - **jedna aktywność** – cała sesja to jedna aktywność „Sauna" z okrążeniem na każdą fazę (nazwa fazy w danych okrążenia) i polami: liczba rund, łączny czas w wodzie, łączny czas w saunie.
 
+**Temperatura w nazwie** (Ustawienia → „Temp. w nazwie", domyślnie wyłączone): aktywność nazywa się wtedy „Morsowanie 5°C" albo „Sauna 95°C", w jednostkach zegarka. Gdy pytanie o temperaturę zostało pominięte, nazwa zostaje bez temperatury. Sesja zapisana jako jedna aktywność ma w nazwie tylko temperaturę sauny („Sauna 95°C"). Nazwa powstaje w chwili startu nagrania, więc przy pytaniu przed każdą sauną jest to temperatura pierwszej sauny, a gdy sesja zaczyna się od morsowania i temperatura sauny nie jest jeszcze znana, nazwa zostaje „Sauna". Temperatury są zawsze także w polach aktywności.
+
 ### Ustawienia
 
-Menu główne → Ustawienia. START otwiera wybrane ustawienie na osobnym ekranie: UP/DOWN zmienia wartość (cele i alarmy czasu co 1 minutę, 0 = wyłączone; alarm tętna co 5 uderzeń; dla pozostałych lista wartości), START zapisuje, BACK wraca bez zmiany.
+Menu główne → Ustawienia. START otwiera wybrane ustawienie na osobnym ekranie: UP/DOWN zmienia wartość (cele i alarmy czasu co 1 minutę, 0 = wyłączone; alarm tętna: wyłączony albo 90–220, co 5 uderzeń; dla pozostałych lista wartości), START zapisuje, BACK wraca bez zmiany.
 
 | Ustawienie | Domyślnie |
 |---|---|
@@ -106,6 +110,7 @@ Menu główne → Ustawienia. START otwiera wybrane ustawienie na osobnym ekrani
 | Rundy sesji (0 = bez limitu) | 3 |
 | Sesja zaczyna od (sauny / morsowania) | sauny |
 | Zapis sesji (osobne aktywności / jedna aktywność) | osobne aktywności |
+| Temp. w nazwie (aktywność nazywa się np. „Sauna 95°C”, „Morsowanie 5°C”) | Wył. |
 | Wibracja co (30 s, 1, 2, 5, 10, 15, 20, 30 min) | Wył. |
 | Alarm: morsowanie | Wył. |
 | Alarm: sauna | Wył. |
@@ -113,16 +118,19 @@ Menu główne → Ustawienia. START otwiera wybrane ustawienie na osobnym ekrani
 | Prowadzenie oddechu (4 s wdech / 6 s wydech po wejściu do wody) | Wył. |
 | Punkt GPS (pozycja miejsca morsowania) | Wł. |
 | Temp. każdej sauny (w sesji pytanie przed każdą sauną; BACK = ta sauna bez temperatury) | Wył. |
+| Duży tekst (wszystkie napisy większe o mniej więcej jedną piątą) | Wył. |
 
 Te same ustawienia można wpisać dowolnymi wartościami z telefonu (Garmin Connect / Connect IQ), ale **dopiero gdy aplikacja jest zainstalowana ze sklepu Connect IQ** – Garmin nie udostępnia ustawień z telefonu dla aplikacji wgranych kablem. Można ją opublikować w sklepie jako wersję beta, widoczną tylko dla Ciebie.
 
 ### Statystyki
 
-Menu główne → Statystyki: wejścia do wody i do sauny (sesja liczy się jako jedno wejście każdego rodzaju), czas w wodzie i w saunie, rekord wody i rekord sauny. UP/DOWN przełącza sezony zapisane w historii. Sezon liczy się od 1 lipca do 30 czerwca.
+Menu główne → Statystyki: wejścia do wody i do sauny (sesja liczy się jako jedno wejście każdego rodzaju), czas w wodzie i w saunie, rekord wody i rekord sauny. Czasy od 100 minut są podawane w godzinach i minutach („120:00 h”). UP/DOWN przełącza sezony zapisane w historii. Sezon liczy się od 1 lipca do 30 czerwca.
 
 ### Krój pisma
 
-Aplikacja rysuje własnymi krojami: Outfit dla nazw, liczb i tabel oraz DM Mono (12 px) dla drobnych napisów (oba na licencji SIL OFL, pliki w `licenses/`), dołączonym jako czcionki bitmapowe w folderach `resources*/fonts` - osobny zestaw dla każdego rozmiaru ekranu. Menu główne i Ustawienia są własnymi ekranami aplikacji, rysowanymi tym samym krojem. Powrót do czcionek systemowych: `USE_CUSTOM_FONTS = false` w `source/Util.mc`. Czcionki bitmapowe powstają z plików TTF skryptem autora, który nie jest częścią repozytorium.
+Aplikacja rysuje własnymi krojami: Outfit dla nazw, liczb i tabel oraz DM Mono (12 px) dla drobnych napisów (oba na licencji SIL OFL, pliki w `licenses/`), dołączonym jako czcionki bitmapowe w folderach `resources*/fonts` - osobny zestaw dla każdego rozmiaru ekranu. Menu główne i Ustawienia są własnymi ekranami aplikacji, rysowanymi tym samym krojem. Czcionki bitmapowe powstają z plików TTF skryptem autora, który nie jest częścią repozytorium.
+
+**Duży tekst** (Ustawienia → „Duży tekst”, domyślnie wyłączone): napisy mają wtedy osobny, większy zestaw krojów – na ekranie 260 px podpowiedzi i tytuły 15 zamiast 12 px, wiersze tabel 16 zamiast 13 px, nazwy i wartości 22, 25 i 30 zamiast 19, 21 i 26 px. Cyfry stopera, zegara i pytań są te same w obu rozmiarach. Układ ekranów jest do większego pisma dopasowany (m.in. dwuliniowe ostrzeżenie po BACK, cztery wiersze strony CZAS, podsumowanie bez pierścienia w czasie odliczania). W pamięci zegarka jest zawsze tylko jeden zestaw. Test przycisków zostaje w zwykłym rozmiarze.
 
 ### Dane o tętnie
 
@@ -131,8 +139,9 @@ Aplikacja rysuje własnymi krojami: Outfit dla nazw, liczb i tabel oraz DM Mono 
 - **Uspokojenie** – po ilu sekundach od wejścia do wody tętno spadło o 10 uderzeń poniżej szczytu z pierwszych 90 sekund (reakcja na zimno).
 - **Wykres tętna** – pod celem na ekranie fazy: linia pokazuje tętno od pierwszego START do teraz, biała kropka to chwila obecna. Wysokość i kolor linii zależą od tętna; kolory to pięć stopni liczonych od tętna maksymalnego z profilu Garmina (niebieski poniżej 50%, zielony, żółty, pomarańczowy, czerwony powyżej 80%). Linia rośnie od lewej, a gdy pole się zapełni, punkty są łączone po dwa.
 - **Zmienność (ms)** – RMSSD z ostatnich ok. 30–40 uderzeń: im większa, tym spokojniejsza praca serca. Widać ją na ekranach CZAS i CIAŁO, a w Garmin Connect jako wykres i średnią. Dane pochodzą z odstępów między uderzeniami: z pasem piersiowym są pewne, z czujnika na nadgarstku zegarek może ich nie dostarczać.
-- **Oddech i stres** – wartości liczone przez zegarek (oddechy na minutę, stres 0–100). Widać je na czwartym ekranie danych, a w Garmin Connect jako wykresy. Zegarek może ich nie podawać w trakcie aktywności; wtedy na ekranie jest „--”, a do pliku nic nie trafia.
-- **Źródła danych** – stres i oddech aplikacja czyta z monitora aktywności zegarka, a gdy ich tam nie ma, z historii czujników. Body Battery pochodzi z historii czujników, więc może być sprzed kilku minut.
+- **Oddech i stres** – oddechy na minutę i stres 0–100. Widać je na czwartym ekranie danych, a w Garmin Connect jako wykresy. Zegarek może ich nie podawać w trakcie aktywności; wtedy na ekranie jest „--”, a do pliku nic nie trafia.
+- **Oddech szacowany** – zegarki Garmin liczą oddech w trakcie aktywności z samego nadgarstka tylko w profilach Breathwork i Joga; w pozostałych potrzebny jest pasek na klatkę piersiową. Gdy zegarek nie podaje oddechu, aplikacja szacuje go sama z odstępów między uderzeniami serca: serce bije odrobinę szybciej przy wdechu i wolniej przy wydechu, a aplikacja liczy te fale w ostatnich 50 sekundach. Szacunek jest oznaczony znakiem „~” (np. „~12/min”) i trafia do wykresu „Oddech” i pola „Średni oddech”. Wartość z zegarka ma zawsze pierwszeństwo. Szacunek pojawia się po około 25–45 s spokojnego siedzenia; gdy sygnał nie jest czysty (ruch, zimne dłonie, nieregularne tętno), zostaje „--”. Zakres 5–40 oddechów na minutę. To szacunek, nie pomiar: silna wolna fala ciśnienia krwi (około 6 na minutę) może zostać wzięta za wolny oddech, a dokładność na nadgarstku nie była porównana z liczeniem oddechów.
+- **Źródła danych** – stres i oddech aplikacja czyta z monitora aktywności zegarka; stres, gdy go tam nie ma, z historii czujników, a oddech z własnego szacunku. Body Battery pochodzi z historii czujników, więc może być sprzed kilku minut.
 - **Pogoda** – przy morsowaniu i sesji aplikacja zapisuje do aktywności temperaturę powietrza, temperaturę odczuwalną, wiatr i wilgotność z prognozy w zegarku (dane pochodzą z telefonu, więc mogą być nieaktualne albo niedostępne). W Garmin Connect są w danych okrążenia.
 - **Fazy w okrążeniach** – w trybie jednej aktywności każde okrążenie ma nazwę fazy (Sauna / Mors).
 - **Body Battery** – wartość przed sesją i po niej, w podsumowaniu („62 → 57”) i w polach aktywności.
@@ -186,11 +195,13 @@ source/
   Menus.mc                   menu główne, akwen, typy saun, ustawienia
   Flow.mc                    kolejność ekranów
   SessionModel.mc            logika sesji: fazy, czas, alarmy, tętno, GPS
+  Breath.mc                  oddech szacowany z odstępów między uderzeniami serca
   SessionView.mc             ekran sesji i przyciski
   Recorder.mc                zapis aktywności (FIT)
   Pickers.mc                 wybór liczby (temperatura, samopoczucie)
   SummaryView.mc             podsumowanie
   Stats.mc                   statystyki sezonu
+  Link.mc                    przekazywanie sesji aplikacji towarzyszącej na telefonie
   Config.mc, Util.mc         ustawienia, funkcje pomocnicze
 ```
 

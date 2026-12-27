@@ -1,6 +1,6 @@
 # Brrn · build and install
 
-How to turn the project files into an app and put it on a Garmin Forerunner watch · 1.4.0
+How to turn the project files into an app and put it on a Garmin Forerunner watch · 1.6.2
 
 **Before you start**
 
@@ -118,6 +118,13 @@ How to turn the project files into an app and put it on a Garmin Forerunner watc
 **Developer key**
 
 - Sign every version with the same developer_key file as the first one. The store rejects an .iq signed with another key as a different app. Keep a backup of the key in a safe place.
+
+**Before uploading to the store: check what you built**
+
+- One project folder. Always unpack a new Brrn.zip into the same folder (C:\Users\…\Garmin\Brrn), replacing the files. Keep no older copies next to it – VS Code builds the folder it has open.
+- The number on the start screen. After the export run the app in the simulator (F5) from the same folder and read the number under the name Brrn. It must equal the number in the VERSION file and the one you enter in the store.
+- The number in the file name. Rename the exported file to Brrn-1.6.2.iq (with the current number). An old file then cannot pass for the new one.
+- After the update from the phone check the number on the watch's start screen.
 
 ### 14. Upload the new version
 

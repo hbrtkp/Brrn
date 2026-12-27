@@ -1,6 +1,6 @@
 # Brrn · budowanie i instalacja
 
-Jak z plików projektu zrobić aplikację i wgrać ją na zegarek Garmin Forerunner · 1.4.0
+Jak z plików projektu zrobić aplikację i wgrać ją na zegarek Garmin Forerunner · 1.6.2
 
 **Zanim zaczniesz**
 
@@ -118,6 +118,13 @@ Jak z plików projektu zrobić aplikację i wgrać ją na zegarek Garmin Forerun
 **Klucz dewelopera**
 
 - Każdą wersję podpisuj tym samym plikiem developer_key co pierwszą. Plik .iq podpisany innym kluczem sklep odrzuci jako inną aplikację. Zrób kopię klucza w bezpiecznym miejscu.
+
+**Przed wgraniem do sklepu: sprawdź, co zbudowałeś**
+
+- Jeden folder projektu. Nową paczkę Brrn.zip rozpakuj zawsze do tego samego folderu (C:\Users\…\Garmin\Brrn), zastępując pliki. Nie trzymaj obok starszych kopii – VS Code buduje ten folder, który ma otwarty.
+- Numer na ekranie startowym. Po eksporcie uruchom aplikację w symulatorze (F5) z tego samego folderu i odczytaj numer pod nazwą Brrn. Ma być równy numerowi z pliku VERSION i temu, który wpiszesz w sklepie.
+- Numer w nazwie pliku. Zmień nazwę wyeksportowanego pliku na Brrn-1.6.2.iq (z bieżącym numerem). Stary plik nie udaje wtedy nowego.
+- Po aktualizacji z telefonu sprawdź numer na ekranie startowym zegarka.
 
 ### 14. Wgraj nową wersję do sklepu
 
